@@ -39,8 +39,6 @@
 
 4. Sélectionner un profil avec `leohub join` suivi du nom affiché dans `Available profiles`. Exemple avec `dev` :
 
-   **Pour `dev` :** si `C:\SSL\.generated` est absent, la configuration HTTPS vide `C:\SSL`. Déplacer au préalable les fichiers à conserver.
-
    ```bat
    leohub join dev
    ```
