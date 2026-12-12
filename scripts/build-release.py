@@ -77,7 +77,7 @@ def build(source, spec):
 def validate_winget_options(options):
     schema = json.loads((ROOT / 'scripts/winget-options.json').read_text(encoding='utf-8'))
     if not isinstance(options, dict) or options.keys() - schema.keys():
-        raise ValueError('winget_options accepts install, upgrade and uninstall lists')
+        raise ValueError('winget_options accepts install and upgrade lists')
     for operation, args in options.items():
         if not isinstance(args, list) or not all(isinstance(arg, str) and arg.strip() and
                 not any(c in arg for c in '\0\r\n') for arg in args):

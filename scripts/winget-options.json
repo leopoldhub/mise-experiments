@@ -1,5 +1,4 @@
 {
   "install": {"--architecture": 1, "--locale": 1, "--installer-type": 1, "--location": 1, "--custom": 1, "--override": 1, "--log": 1},
-  "upgrade": {"--architecture": 1, "--locale": 1, "--installer-type": 1, "--location": 1, "--custom": 1, "--override": 1, "--log": 1, "--uninstall-previous": 0},
-  "uninstall": {"--log": 1, "--purge": 0, "--preserve": 0}
+  "upgrade": {"--architecture": 1, "--locale": 1, "--installer-type": 1, "--location": 1, "--custom": 1, "--override": 1, "--log": 1}
 }

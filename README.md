@@ -101,9 +101,9 @@ mise use -g leohub:powertoys@latest
 winget list --id Microsoft.PowerToys --exact
 ```
 
-PowerToys stays pinned to its catalog-approved WinGet version (`0.102.3290`). Even `mise use -g leohub:powertoys@latest` means the latest **LeoHub manifest**: it does not override the vendor pin. A matching installation skips upgrades entirely; a missing or mismatched managed installation requests the exact vendor version.
+PowerToys stays pinned to its catalog-approved WinGet version (`0.102.3290`). Even `mise use -g leohub:powertoys@latest` means the latest **LeoHub manifest**: it does not override the vendor pin. A missing app is installed at the pin; an older installed app is upgraded to it. An equal or newer version is kept, including one installed independently. An unrecognizable installed version is reported without attempting a pinned upgrade.
 
-For upstream tracking, the optional `leohub:vscode` manifest sets `winget_version = "latest"`. Try `mise use -g leohub:vscode@latest`. LeoHub omits `--version` on first install and on the scheduled `winget upgrade` for a globally selected, LeoHub-owned app. This follows WinGet's newest applicable user-scope release without publishing a new LeoHub manifest. A no-update result is normal. `mise ls` shows the manifest version; `winget list --id Microsoft.VisualStudioCode --exact` shows the actual installed app version. A pre-existing external app satisfies a floating request but is neither upgraded nor uninstalled by LeoHub.
+For upstream tracking, the optional `leohub:vscode` manifest sets `winget_version = "latest"`. Try `mise use -g leohub:vscode@latest`. LeoHub omits `--version` on first install and on the scheduled `winget upgrade` for a globally selected app. This follows WinGet's newest applicable user-scope release without publishing a new LeoHub manifest. A no-update result is normal. `mise ls` shows the manifest version; `winget list --id Microsoft.VisualStudioCode --exact` shows the actual installed app version. Selection authorizes upgrades of an existing user-scope app regardless of who installed it.
 
 A numeric `version` always identifies the LeoHub recipe. Omit `winget_version` to pin the vendor app to that same number (the original behavior), set it to a numeric string for a separate vendor pin, or explicitly use `"latest"`. Optional command arguments work with either policy. Example for an x64 fleet:
 
@@ -119,29 +119,16 @@ install = ["--architecture", "x64"]
 upgrade = ["--architecture", "x64"]
 ```
 
-Each operation takes an argument array (one token per item, not shell code). Install and upgrade support `--architecture`, `--locale`, `--installer-type`, `--location`, `--custom`, `--override`, and `--log`; upgrade also supports `--uninstall-previous`. Uninstall supports `--log`, `--purge`, and `--preserve` where applicable. Uninstall uses the receipt's saved options and actual installed version; ID, source, scope, version and noninteractive flags remain adapter-controlled. Publish a new manifest revision to change these settings. The published VS Code recipe has no architecture restriction.
+Each operation takes an argument array (one token per item, not shell code). Install and upgrade support `--architecture`, `--locale`, `--installer-type`, `--location`, `--custom`, `--override`, and `--log`. ID, source, scope, version and noninteractive flags remain adapter-controlled. Publish a new manifest revision to change these settings. The published VS Code recipe has no architecture restriction.
 
-**Default removal keeps the Windows app.** To remove a personal selection and its unused mise installation, run:
+**Mise never uninstalls a WinGet app.** `mise uninstall` and pruning remove only mise’s local installation record. To stop syncing an optional selection, remove its declaration first:
 
 ```powershell
 $configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config\mise' }
 mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
 ```
 
-When mise actually removes the current receipt, LeoHub drops its ownership marker without calling WinGet. No uninstall history is retained. If another tracked configuration still requests the tool, `unuse` may keep the installation. `mise uninstall leohub:powertoys@0.102.3290` removes an installed receipt directly but leaves declarations intact, so the next bootstrap can install it again.
-
-**To remove the Windows app as well**, opt in *before* removing the receipt. Set `LEOHUB_WINGET_REMOVE` to the exact WinGet ID for that invocation only. For the same personal selection:
-
-```powershell
-$env:LEOHUB_WINGET_REMOVE = 'Microsoft.PowerToys'
-try {
-    mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
-} finally {
-    Remove-Item Env:LEOHUB_WINGET_REMOVE
-}
-```
-
-The same opt-in works with `mise uninstall`. Do not persist it in your profile or scheduled task. A boolean such as `true` or a different app ID does not authorize removal. Even with the matching ID, the uninstall hook calls WinGet only for the current LeoHub-owned receipt and recorded installed version; it leaves a pre-existing, superseded or externally upgraded app alone. Ownership is still tracked **during management** so normal updates respect independently installed apps. Once detached, you can remove the app directly with WinGet later if desired.
+To remove the Windows app itself, run `winget uninstall --id Microsoft.PowerToys --exact --source winget --scope user` manually. If an active profile still requests the app, the next sync can reinstall it. No ownership marker or uninstall opt-in is used.
 
 A WinGet app is a single Windows installation, not an SDK with side-by-side versions. Select one version across your profiles/projects; switching directories doesn't switch the desktop app. The adapter doesn't force a downgrade. Set `winget = "Publisher.AppId"` in a `package.toml` along with the name, recipe version and description (see `packages/leohub-powertoys/package.toml`). Run the normal publisher; it records the mapping without a ZIP. Keep that ID stable across releases. This adapter is for packages with a **user-scope installer**; it does not install or remove machine-wide software.
 
