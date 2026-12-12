@@ -29,8 +29,9 @@ Every profile installs the backend from the adopted checkout and copies `worksta
 
 ```powershell
 mise ls-remote leohub:uuid
-mise use -g leohub:uuid@1.0.0
-mise exec -- leohub-uuid.cmd
+mise use -g leohub:uuid@1.1.0
+mise exec -- leohub-uuid.cmd            # one UUID v4
+mise exec -- leohub-uuid.cmd -Count 5   # five UUIDs, one per line
 ```
 
 To explore and install other tools, for example from a PO workstation:

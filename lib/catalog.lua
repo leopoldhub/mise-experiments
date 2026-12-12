@@ -10,6 +10,7 @@ return {
         description = "Generate a version 4 UUID for test data",
         releases = {
             { version = "1.0.0", sha256 = "976cbf0d6f14baa908477c6d9506c49535ae60376b8d8a033e6a27bfdd1439f7" },
+            { version = "1.1.0", sha256 = "bb444bf59f7eaadd6f80cd0cdd54087a1cfd44c4f731f14195be5b7044abde82" },
         },
     },
     verify = {

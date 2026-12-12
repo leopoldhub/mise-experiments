@@ -1,2 +1,2 @@
 #!/bin/sh
-exec pwsh -NoProfile -File "$(dirname "$0")/leohub-uuid.ps1"
+exec pwsh -NoProfile -File "$(dirname "$0")/leohub-uuid.ps1" "$@"
