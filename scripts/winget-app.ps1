@@ -51,7 +51,9 @@ function Compare-AppVersion([string]$Actual, [string]$Expected) {
     $left = $Actual.Split('.')
     $right = $Expected.Split('.')
     for ($i = 0; $i -lt [Math]::Max($left.Length, $right.Length); $i++) {
-        $comparison = ([bigint]$left[$i]).CompareTo([bigint]$right[$i])
+        $actualPart = if ($i -lt $left.Length) { [bigint]::Parse($left[$i]) } else { [bigint]::Zero }
+        $expectedPart = if ($i -lt $right.Length) { [bigint]::Parse($right[$i]) } else { [bigint]::Zero }
+        $comparison = $actualPart.CompareTo($expectedPart)
         if ($comparison -ne 0) { return $comparison }
     }
     return 0

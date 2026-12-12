@@ -59,8 +59,20 @@ try {
     if ($global:testMutations.Count -or (Test-Path -LiteralPath $legacy)) { throw 'Newer app changed or ownership marker retained' }
     $saved = Get-Content -Raw -LiteralPath (Join-Path $v2 'winget.json') | ConvertFrom-Json
     if ($saved.installed_version -ne '1.10.0') { throw 'Receipt lost the actual newer version' }
-    Install-App $v2 '1.10.0.0'
-    if ($global:testMutations.Count) { throw 'Trailing zero should be equivalent' }
+    & {
+        # Catch out-of-range indexing even on pwsh versions that cast $null to zero.
+        Set-StrictMode -Version 3.0
+        Install-App $v2 '1.10.0.0'
+        $global:testApp = '1.10.0.0'
+        Install-App $v2 '1.10.0'
+        $global:testApp = '1.10.0.1'
+        Install-App $v2 '1.10.0'
+        if ($global:testMutations.Count) { throw 'Equal or newer extra components must not trigger an upgrade' }
+    }
+    $global:testApp = '1.10.0'
+    Install-App $v2 '1.10.0.1'
+    if ($global:testApp -ne '1.10.0.1') { throw 'A nonzero fourth component must trigger an upgrade' }
+    $global:testMutations = @()
     $global:testApp = 'Unknown'
     Expect-Failure { Install-App $v2 '1.2.0' }
     if ($global:testMutations.Count) { throw 'Tried to replace an unknown installed version' }
