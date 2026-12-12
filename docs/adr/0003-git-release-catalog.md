@@ -3,28 +3,24 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Distribute immutable company releases in the configuration repository
+# Distribuer les versions dans le dépôt Git
 
-## Context and Problem Statement
+## Problème
 
-The company can provide authenticated Git and static HTTPS, but cannot publish its packages to public registries or assume an internal package service. Projects need to install an exact release even after a newer one ships.
+Un projet qui fixe une version doit pouvoir l’installer après la parution de la suivante. L’entreprise dispose de Git et peut héberger des fichiers par HTTPS ; la distribution ne doit dépendre ni d’un registre public ni d’un service de paquets interne.
 
-## Considered Options
+## Options envisagées
 
-* Commit sources, a generated catalog and immutable release artifacts in separate directories of one repository.
-* Keep declarations in Git but require a static HTTPS host for all artifacts.
-* Keep only the newest artifact or install directly from the latest source checkout.
+- Conserver les sources, le catalogue et les archives dans des répertoires distincts du dépôt.
+- Versionner les déclarations dans Git et imposer un hébergement HTTPS séparé pour les archives.
+- Distribuer uniquement la dernière archive ou installer depuis les dernières sources.
 
-## Decision Outcome
+## Décision
 
-Keep authoring files under [packages/](../../packages/) and installable ZIPs under [artifacts/releases/](../../artifacts/releases/). The [publisher](../../scripts/build-release.py) generates the [catalog](../../artifacts/catalog.json) from package manifests and records a SHA-256 for each archive release. The backend verifies the archive before extraction. A source change reaches workstations by publishing a new version, not by replacing a ZIP under an existing version. Commit the source, artifact and catalog change together.
+Les [sources](../../packages/) servent à construire les paquets. Le [script de publication](../../scripts/build-release.py) écrit les [ZIP](../../artifacts/releases/) et enregistre leur empreinte SHA-256 dans le [catalogue](../../artifacts/catalog.json). Le module mise vérifie l’empreinte avant extraction. Pour publier une modification, l’auteur donne un nouveau numéro à la version et inclut sources, archive et catalogue dans le même commit.
 
-Git alone can deliver these internal packages; SDKs and vendor installers retain their own sources. Serving the same artifacts over HTTPS would require a separate host. Keep previously published archives and cataloged versions so older project pins remain installable. WinGet recipes are the [documented exception](0007-winget-desktop-apps.md): their installers are not stored in Git.
+Le dépôt suffit à distribuer les paquets internes. Les SDK et les [applications WinGet](0007-winget-desktop-apps.md) conservent leurs sources d’installation. La [réinitialisation à 1.0.0](../how-to/catalog-reset.md) constitue une exception à la conservation des versions précédentes ; elle ne change pas la règle de publication.
 
-The [1.0.0 catalog reset](../how-to/catalog-reset.md) is a one-time exception to version retention. Subsequent publications still use this policy.
+## Conséquences
 
-### Consequences
-
-* A catalog release and a profile rollout can happen separately. A checksum mismatch fails installation rather than executing changed contents under the old version.
-* Retaining ZIPs grows the repository. Pruning local mise installs can reclaim workstation space without withdrawing a release from other users.
-* The hash checks content against the trusted checkout. It is not an independent publisher signature.
+On peut publier un paquet sans le déployer dans un profil. Conserver les ZIP augmente la taille du dépôt mais maintient les versions utilisées par les projets. Une empreinte détecte un écart entre un fichier et le catalogue de la copie Git de confiance ; elle ne constitue pas une signature indépendante de l’éditeur.

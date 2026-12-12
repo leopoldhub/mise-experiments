@@ -3,27 +3,24 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Declare packaging in `package.toml` and invoke Node packages with `npm start`
+# Décrire la distribution dans `package.toml`
 
-## Context and Problem Statement
+## Problème
 
-Package authors need to declare a name, version, runtime, files and commands without changing a central build script for each tool. A Node package should still run in development using the same `scripts.start` entry point as the installed CLI.
+L’auteur d’un paquet doit pouvoir choisir les fichiers, la version, les outils et la commande sans modifier le script central. Pour Node, le point d’entrée doit rester le même pendant le développement et après l’installation.
 
-## Considered Options
+## Options envisagées
 
-* Give each package a LeoHub `package.toml`; generate its Windows launcher at publication.
-* Put a custom `leohub` object and the full mise invocation in `package.json`.
-* Maintain file lists centrally and require authors to supply platform-specific wrappers.
+- Décrire chaque paquet dans `package.toml` et générer son lanceur.
+- Ajouter les paramètres LeoHub et la commande mise à `package.json`.
+- Maintenir les listes de fichiers dans le script central et demander un lanceur Windows à chaque auteur.
 
-## Decision Outcome
+## Décision
 
-Use `package.toml` for LeoHub release metadata: the catalog name and version, description, mise tools, optional build command, files to ship and run command. Keep `package.json` for ordinary npm metadata, including `scripts.start` and dependencies. For Node applications, the package manifest declares `run = "npm start"`; the npm start script chooses the JavaScript entry point.
+`package.toml` décrit la distribution. Pour Node, `package.json` conserve les dépendances et `scripts.start` ; le manifeste indique `run = "npm start"`. Une modification du point d’entrée JavaScript ne nécessite donc pas de modifier le lanceur Windows.
 
-For Windows, the publisher generates one `.cmd` launcher in `bin/`, with the payload in `app/`. The launcher selects the runtime, runs in the installed app directory, forwards arguments and propagates the exit code. File-oriented tools can resolve relative input paths against the original caller's directory. Keep `.cmd` rather than asking authors to maintain PowerShell wrappers or introducing a compiled launcher.
+Pour un paquet avec `run`, le script de publication place le lanceur `.cmd` sous `bin/` et les fichiers de l’application sous `app/`. Ce lanceur sélectionne l’environnement, transmet les arguments et le code de sortie. L’application peut retrouver le dossier d’appel pour résoudre un chemin relatif. Les [commandes Python autonomes](../reference/packages.md#paquets-distribués-en-archive) peuvent utiliser un lanceur natif sans script batch.
 
-Standalone single-file Python CLIs now also support a native launcher; see [archive package fields](../reference/packages.md#archive-packages).
+## Conséquences
 
-### Consequences
-
-* Build tools belong on the publishing machine. A Node package with runtime dependencies can use `npm ci` with a committed lockfile and include the resolved dependencies in its ZIP. A workstation can run the package without resolving libraries from npm.
-* Publishers must include all runtime files and choose a new release version when their contents change. These launchers target Windows; preserving older ZIPs does not imply new releases have Unix entry points.
+La machine de construction peut lancer `npm ci` à partir d’un fichier de verrouillage et inclure les dépendances dans le ZIP. Les postes Windows n’ont alors pas besoin d’accéder au registre npm pour exécuter le paquet. L’auteur doit inclure tous les fichiers nécessaires et changer le numéro de version quand le contenu publié change.

@@ -1,33 +1,35 @@
-# Windows catalog and workstation defaults
+# Catalogue et paramètres des postes Windows
 
-The [published catalog](../../artifacts/catalog.json) records the available versions. At the reset baseline each `antenia:` package has one LeoHub release: **`1.0.0`**. The Windows application version can differ from its recipe version.
+Le [catalogue publié](../../artifacts/catalog.json) indique les versions disponibles. Depuis la réinitialisation, chaque paquet `antenia:` possède une seule version LeoHub : **`1.0.0`**. La version d’une application Windows peut différer de celle de sa recette.
 
-| Package ID | Selection | Command, vendor ID or effect |
+| Identifiant | Sélection | Commande, identifiant fournisseur ou effet |
 | --- | --- | --- |
-| `antenia:claude-desktop` | Common | Microsoft Store `9P6K58THS811`, user scope |
-| `antenia:leohub` | Common | `leohub list`, `leohub join PROFILE`, `leohub leave` |
-| `antenia:git` | dev | `Git.Git`, auto scope |
-| `antenia:heidisql` | dev | `HeidiSQL.HeidiSQL`, auto scope |
-| `antenia:https` | dev | `leohub-https.cmd apply`; developer CA, trust stores and Tomcat connectors |
-| `antenia:jetbrains-toolbox` | dev | `JetBrains.Toolbox`, user scope |
-| `antenia:notepad-plus-plus` | dev | `Notepad++.Notepad++`, machine scope |
-| `antenia:tortoisesvn` | dev | `TortoiseSVN.TortoiseSVN`, machine scope, vendor build `1.14.9.29743` |
-| `antenia:winscp` | dev | `WinSCP.WinSCP`, auto scope |
-| `antenia:bruno` | Optional | `Bruno.Bruno`, auto scope |
-| `antenia:docker-desktop` | Optional | `Docker.DockerDesktop`, machine scope |
-| `antenia:kill-port` | Optional | `kill-port [ports...]`, `--interactive`, `--yes`, `--version` |
-| `antenia:replace-password-heidi` | Optional | `replace-password-heidi`, with `--dry-run`, `--user`, `--target` and legacy single-dash options |
-| `antenia:sharex` | Optional | `ShareX.ShareX`, auto scope |
-| `antenia:wsl` | Optional | `leohub-wsl.cmd apply`; enables WSL without installing a distribution |
+| `antenia:claude-desktop` | Commune | Microsoft Store `9P6K58THS811`, pour l’utilisateur |
+| `antenia:leohub` | Commune | `leohub list`, `leohub join PROFIL`, `leohub leave` |
+| `antenia:git` | dev | `Git.Git`, portée automatique |
+| `antenia:heidisql` | dev | `HeidiSQL.HeidiSQL`, portée automatique |
+| `antenia:https` | dev | `leohub-https.cmd apply` ; autorité de certification locale, magasins de certificats et connecteurs Tomcat |
+| `antenia:jetbrains-toolbox` | dev | `JetBrains.Toolbox`, pour l’utilisateur |
+| `antenia:notepad-plus-plus` | dev | `Notepad++.Notepad++`, pour la machine |
+| `antenia:tortoisesvn` | dev | `TortoiseSVN.TortoiseSVN`, pour la machine, version fournisseur `1.14.9.29743` |
+| `antenia:winscp` | dev | `WinSCP.WinSCP`, portée automatique |
+| `antenia:bruno` | Facultative | `Bruno.Bruno`, portée automatique |
+| `antenia:docker-desktop` | Facultative | `Docker.DockerDesktop`, pour la machine |
+| `antenia:kill-port` | Facultative | `kill-port [ports...]`, `--interactive`, `--yes`, `--version` |
+| `antenia:replace-password-heidi` | Facultative | `replace-password-heidi` ; options `--dry-run`, `--user`, `--target` et anciennes options à un tiret |
+| `antenia:sharex` | Facultative | `ShareX.ShareX`, portée automatique |
+| `antenia:wsl` | Facultative | `leohub-wsl.cmd apply` ; active WSL sans installer de distribution |
 
-[Common defaults](../../common.toml) apply to Windows enrollment with or without a profile. The [dev profile](../../profiles/dev.toml) also requests Temurin JDK 8, 17 and 25, Node 26, Maven 3.10, Tomcat 9 and 10.1, mkcert and Claude Code. `leohub list` reads profile names from the enrolled checkout; only one profile can be active. A retired profile falls back to common defaults at sync.
+Les [outils communs](../../common.toml) s’appliquent à tout poste Windows inscrit. Le [profil dev](../../profiles/dev.toml) ajoute aussi les JDK Temurin 8, 17 et 25, Node 26, Maven 3.10, Tomcat 9 et 10.1, mkcert et Claude Code. `leohub list` lit les noms de profils dans la copie locale du dépôt. Un poste ne peut avoir qu’un profil actif ; si ce profil disparaît, le poste revient aux outils communs à la prochaine synchronisation.
 
-All listed WinGet recipes except TortoiseSVN follow the latest applicable vendor release. TortoiseSVN requests all MSI features, including `svn.exe`, on install and upgrade. An equal or newer installation is left in place; use the installer’s Modify option if that installation lacks the CLI. Machine scope can require elevation. Auto scope checks user then machine scope, requests user scope for a fresh install and verifies the resulting registration.
+À l’exception de TortoiseSVN, les recettes WinGet suivent la dernière version compatible du fournisseur. À l’installation et à la mise à niveau, TortoiseSVN demande toutes les fonctionnalités du MSI, dont `svn.exe`. Si une installation de même version ou plus récente ne contient pas la commande, utilisez l’option **Modifier** de l’installateur. Une installation pour toute la machine peut demander des droits administrateur. En portée automatique, LeoHub cherche d’abord dans le compte utilisateur, puis sur la machine. Pour une nouvelle installation, il demande la portée utilisateur et vérifie ensuite où WinGet a enregistré le logiciel.
 
-## Windows account settings
+## Variables du compte Windows
 
-Enrollment and sync set `FOXNET_DIR`, `GED_DIR`, `NOVANET_DIR`, `OWLNET_DIR` and `PORTAIL_APP_FOLDER` to `C:\tools\applications` for the enrolled user. The declarations live in [user-environment.json](../../user-environment.json). Existing applications may need a restart to see them.
+L’inscription et la synchronisation définissent `FOXNET_DIR`, `GED_DIR`, `NOVANET_DIR`, `OWLNET_DIR` et `PORTAIL_APP_FOLDER` à `C:\tools\applications` pour l’utilisateur inscrit. Les déclarations se trouvent dans [user-environment.json](../../user-environment.json). Une application déjà ouverte peut nécessiter un redémarrage pour en tenir compte.
 
-`antenia:https` runs with Python 3.14, Temurin 17 and mkcert. The initial apply clears the dedicated `C:\SSL` directory when its `.generated` marker is absent. The package restricts access to the account, SYSTEM and local Administrators. Subsequent runs reuse the local CA and leaf key; the leaf certificate covers `localhost`, `127.0.0.1` and `::1` and renews within 30 days of expiry. An invalid or missing CA in a marked directory causes an error rather than silent CA replacement.
+## Configuration HTTPS
 
-Only the public root goes into `CurrentUser\Root`. The application store password lives in `anteniacert.pass`; `java-trust.jks` combines the Temurin 17 `cacerts` with the development CA and uses the public truststore password `changeit`. The package merges the three JSSE truststore properties into the user’s `JAVA_TOOL_OPTIONS`. It manages HTTP/HTTPS connectors on 8080/8443 in mise-managed Tomcats and Tomcats directly under `C:\tools`, preserving unrelated connectors such as AJP.
+`antenia:https` utilise Python 3.14, Temurin 17 et mkcert. En l’absence du marqueur `.generated`, l’initialisation vide le répertoire dédié `C:\SSL`. Le paquet en réserve l’accès à l’utilisateur, à SYSTEM et aux administrateurs locaux. Les exécutions suivantes réutilisent l’autorité de certification locale. Le certificat de développement couvre `localhost`, `127.0.0.1` et `::1` ; le paquet le renouvelle s’il manque, s’il est invalide ou s’il expire dans les 30 jours. Si l’autorité manque ou est invalide dans un répertoire marqué, la commande échoue au lieu de la remplacer.
+
+Seul le certificat racine public rejoint `CurrentUser\Root`. Le fichier `anteniacert.pass` contient le mot de passe des magasins de l’application. `java-trust.jks` réunit le contenu de `cacerts` de Temurin 17 et l’autorité de développement ; son mot de passe public est `changeit`. Le paquet ajoute ou remplace les trois propriétés JSSE du magasin de confiance dans `JAVA_TOOL_OPTIONS` pour l’utilisateur. Il configure les connecteurs HTTP et HTTPS sur les ports 8080 et 8443 des Tomcat gérés par mise et de ceux situés directement sous `C:\tools`. Il préserve les autres connecteurs, notamment AJP.

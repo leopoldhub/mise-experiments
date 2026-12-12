@@ -3,26 +3,24 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Schedule per-user updates of mise, the checkout and selected tools
+# Planifier les mises à jour sous le compte inscrit
 
-## Context and Problem Statement
+## Problème
 
-A commit in the central repository does not update an idle Windows laptop. Fetching a newer catalog does not upgrade a tool if its installed version still satisfies the user's request. Updating mise itself also depends on how the executable was installed.
+Un commit dans le dépôt central ne met pas à jour un portable inactif. Même après récupération du catalogue, un outil peut conserver sa version installée si elle satisfait encore la demande. La façon de mettre à jour mise dépend en outre de son installation.
 
-## Considered Options
+## Options envisagées
 
-* Run a scheduled sync in the enrolled Windows user's session.
-* Rely on a one-time bootstrap or ask each employee to run individual upgrades.
-* Use mise bootstrap pull mode, which has no native Windows service.
+- Exécuter une tâche planifiée dans la session Windows de l’utilisateur.
+- S’en tenir à l’inscription initiale ou demander à chacun de lancer les mises à niveau.
+- Utiliser le mode `bootstrap pull` de mise, qui ne fournit pas de service Windows natif.
 
-## Decision Outcome
+## Décision
 
-Use Windows Task Scheduler to run the [sync entry point](../../scripts/sync-workstation.cmd) periodically as the enrolled user. The [sync script](../../scripts/sync-workstation.ps1) uses the main global config directory containing its checkout, updates the active mise executable, then starts a fresh `mise bootstrap --update --yes` process. The enrolled global fragment declares the company checkout in `[bootstrap.repos]`, so mise fast-forwards it without requiring the enrollment URL again. Use WinGet to update a standard WinGet installation. Use `mise self-update --no-plugins --minimum-release-age 0s` with unattended confirmation for a standalone release. Do not force a self-update over a packager-disabled binary.
+Le Planificateur de tâches lance la [commande de synchronisation](../../scripts/sync-workstation.cmd) sous le compte inscrit. Le [script](../../scripts/sync-workstation.ps1) retrouve le répertoire de configuration, met à jour l’exécutable mise actif, puis lance `mise bootstrap --update --yes` dans un nouveau processus. Le fragment global indique le dépôt dans `[bootstrap.repos]`. Le script utilise WinGet pour une installation WinGet standard et `mise self-update --yes --no-plugins --minimum-release-age 0s` pour une installation autonome. Il ne force pas l’opération si le distributeur l’a désactivée.
 
-After fetching, bootstrap renders the company fragment from the updated template using the saved profile. Bootstrap applies managed files and installs missing tools using the merged configuration. The [post-tools hook](../../defaults.toml.tera) runs `mise upgrade --global --yes` so floating global requests, including personal additions, advance within their declared ranges. It then reconciles selected Windows apps and configuration packages. Do not use `--bump`: exact requests stay pinned and major-version requests stay within that major.
+Après la récupération du dépôt, mise régénère le fragment pour le profil enregistré et installe les outils manquants. Le [traitement après installation](../../defaults.toml.tera) lance `mise upgrade --global --yes`, puis applique les recettes Windows sélectionnées. L’absence de `--bump` préserve les versions exactes et les contraintes de version majeure.
 
-### Consequences
+## Conséquences
 
-* An enrolled user receives central changes on the next successful sync. Enrollment and scheduled-task registration are separate; an offline or signed-out workstation does not receive an immediate push.
-* The task needs the user's PATH and noninteractive Git credentials. An updater failure stops the job; a later run can retry. WinGet installations follow WinGet's release timing, which can lag upstream.
-* Global sync does not rewrite project pins or upgrade every inactive version in the shared store. `mise ls --current` distinguishes active selections from older installs.
+L’inscription et la création de la tâche sont deux opérations distinctes. Un poste hors ligne reçoit les changements à sa prochaine synchronisation réussie. La tâche a besoin du `PATH` de l’utilisateur et d’un accès Git sans invite. Une erreur de mise à jour arrête la tâche ; elle peut réessayer ensuite. Les installations WinGet suivent le calendrier de publication de WinGet. La synchronisation globale ne réécrit pas les versions fixées dans les projets ; `mise ls --current` distingue la sélection active des anciennes copies locales.

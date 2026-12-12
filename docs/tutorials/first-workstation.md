@@ -1,16 +1,16 @@
-# Enroll your first Windows workstation
+# Inscrire un premier poste Windows
 
-In this tutorial you’ll enroll a fresh Windows account with common defaults, inspect the catalog, and run a package once. Use a Windows workstation or VM intended for enrollment, with WinGet, internet access and read access to the LeoHub Git repository. Enrollment installs Claude Desktop and the LeoHub CLI and sets the [account environment variables](../reference/catalog.md#windows-account-settings).
+Vous allez inscrire un compte Windows neuf, vérifier son profil et lancer un outil du catalogue sans modifier votre sélection personnelle. Utilisez un poste ou une machine virtuelle que vous souhaitez inscrire, avec WinGet, une connexion Internet et un accès en lecture au dépôt Git de LeoHub. L’inscription installe Claude Desktop et la commande `leohub`, puis définit les [variables du compte Windows](../reference/catalog.md#variables-du-compte-windows).
 
-1. In a regular PowerShell session, install mise:
+1. Ouvrez PowerShell avec votre compte habituel et installez mise :
 
    ```powershell
    winget install --id jdx.mise --exact
    ```
 
-   Open a new PowerShell window and run `mise --version`. You need **2026.12.6 or newer**.
+   Ouvrez une nouvelle fenêtre PowerShell et lancez `mise --version`. La version doit être **2026.12.6 ou ultérieure**.
 
-2. Start in your home directory and enroll without a named profile:
+2. Placez-vous dans votre dossier personnel et inscrivez le poste avec les outils communs :
 
    ```powershell
    Set-Location $HOME
@@ -18,17 +18,17 @@ In this tutorial you’ll enroll a fresh Windows account with common defaults, i
    mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
    ```
 
-   Wait for bootstrap to finish. Run `mise config ls` and look for `conf.d/00-leohub-defaults.toml`. This is where your workstation picks up LeoHub’s defaults.
+   À la fin de l’inscription, lancez `mise config ls`. Repérez `conf.d/00-leohub-defaults.toml` dans la liste : c’est le fichier par lequel mise charge les réglages de LeoHub.
 
-3. Ask the installed CLI which profile you joined:
+3. Consultez le profil du poste :
 
    ```powershell
    mise exec -- leohub list
    ```
 
-   On this fresh account you should see `Current profile: (none)` and `dev` in the available profiles. You already have access to the catalog.
+   Sur ce compte neuf, vous devriez lire `Current profile: (none)` et voir `dev` parmi les profils disponibles. Vous avez déjà accès au catalogue.
 
-4. Look up an optional tool and run its version command:
+4. Cherchez un outil facultatif, consultez ses versions et demandez-lui d’afficher la sienne :
 
    ```powershell
    mise search antenia:kill-port
@@ -36,6 +36,6 @@ In this tutorial you’ll enroll a fresh Windows account with common defaults, i
    mise exec antenia:kill-port@1.0.0 -- kill-port --version
    ```
 
-   The search result names the package `antenia:kill-port`. The last command prints `1.0.0`; it doesn’t stop a process or save a global selection. Run `mise exec -- leohub list` again: your profile is still `(none)`.
+   La recherche affiche l’identifiant `antenia:kill-port`. La dernière commande affiche `1.0.0`, sans arrêter de processus ni enregistrer de sélection globale. Relancez `mise exec -- leohub list` : votre profil est toujours `(none)`.
 
-To keep a tool for daily use or join `dev`, see [Manage tools and profiles](../how-to/manage-tools.md).
+Pour conserver un outil ou rejoindre `dev`, consultez le guide [Choisir un profil et des outils](../how-to/manage-tools.md).

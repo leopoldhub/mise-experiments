@@ -1,10 +1,10 @@
-# Manage profiles and tool selections
+# Choisir un profil et des outils
 
-Use an enrolled Windows account. The examples use `mise exec --` so they work without adding mise shims to PowerShell’s PATH. With mise activated, you can invoke `leohub`, `kill-port` and other selected commands directly.
+Utilisez votre compte Windows inscrit. Les exemples passent par `mise exec --` pour fonctionner même si les commandes des paquets ne sont pas dans le `PATH` de PowerShell. Si mise est activé dans votre terminal, vous pouvez appeler `leohub` ou `kill-port` directement.
 
-## Join or leave the developer profile
+## Rejoindre ou quitter le profil de développement
 
-Before joining `dev`, check the [profile contents and HTTPS effects](../reference/catalog.md). **First-time HTTPS setup clears `C:\SSL` if `C:\SSL\.generated` is absent.** Move any unrelated files out of that directory first. Machine-wide installers can request elevation.
+Avant de rejoindre `dev`, consultez le [contenu du profil et les effets de la configuration HTTPS](../reference/catalog.md). **Lors de sa première exécution, la configuration HTTPS vide `C:\SSL` si `C:\SSL\.generated` est absent.** Déplacez d’abord tout fichier que vous souhaitez conserver ailleurs. Certaines installations couvrent toute la machine et peuvent demander une autorisation administrateur.
 
 ```powershell
 mise exec -- leohub list
@@ -12,13 +12,13 @@ mise exec -- leohub join dev
 mise exec -- leohub list
 ```
 
-The last command should report `Current profile: dev`. If a newly published profile isn’t listed, [sync the checkout](sync.md) first. On a new machine you can join in one step by adding `-E dev` before `bootstrap` in the [enrollment command](../tutorials/first-workstation.md).
+La dernière commande doit afficher `Current profile: dev`. Si un nouveau profil manque à la liste, [synchronisez le poste](sync.md). Sur un poste neuf, ajoutez `-E dev` avant `bootstrap` dans la [commande d’inscription](../tutorials/first-workstation.md) pour rejoindre le profil dès l’installation.
 
-To return to common defaults, run `mise exec -- leohub leave`. Your personal and project declarations still apply. Leaving does not remove desktop apps or undo changes already made to Windows.
+Pour revenir aux outils communs, lancez `mise exec -- leohub leave`. Vos sélections personnelles et celles de vos projets restent actives. Quitter le profil ne désinstalle pas les applications et n’annule pas les modifications déjà apportées à Windows.
 
-## Choose an optional tool
+## Installer un outil facultatif pour son compte
 
-From your home directory, run `mise search antenia:`. To select ShareX for your Windows account:
+Depuis votre dossier personnel, lancez `mise search antenia:`. Pour choisir ShareX :
 
 ```powershell
 mise use -g antenia:sharex
@@ -26,14 +26,14 @@ mise tool antenia:sharex
 winget list --id ShareX.ShareX --exact
 ```
 
-The second command identifies the mise selection; the third identifies the installed Windows app. Substitute `antenia:bruno` and `Bruno.Bruno` for Bruno. For a personal override of a managed default, use `config.local.toml` in the mise config directory. Avoid editing the generated defaults fragment. To stop syncing an optional app, remove its personal declaration from the file shown by `mise tool`. Use Windows Installed apps to uninstall the app itself if desired.
+La deuxième commande indique la sélection de mise ; la troisième indique la version de l’application installée. Pour Bruno, utilisez `antenia:bruno` et `Bruno.Bruno`. Pour remplacer un réglage du profil, écrivez votre choix dans `config.local.toml` du répertoire de configuration de mise. Ne modifiez pas le fragment généré. Pour arrêter la synchronisation d’une application facultative, retirez votre déclaration du fichier indiqué par `mise tool`. Pour désinstaller l’application, utilisez ensuite **Applications installées** dans Windows.
 
-## Pin a package for teammates
+## Fixer une version pour un projet
 
-From the project directory, select a release and commit the resulting `mise.toml` (and the updated lockfile if your project tracks one):
+Depuis le projet, sélectionnez la version voulue :
 
 ```powershell
 mise use --pin antenia:kill-port@1.0.0
 ```
 
-An enrolled teammate can now run `mise install` in that directory, then `mise exec -- kill-port --version`. No global selection or developer profile is required.
+Ajoutez le `mise.toml` obtenu à votre commit, ainsi que le fichier de verrouillage si votre projet en suit un. Un collègue dont le poste est inscrit peut lancer `mise install` dans ce répertoire, puis `mise exec -- kill-port --version`, sans sélection globale ni profil `dev`.

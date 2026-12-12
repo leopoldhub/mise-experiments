@@ -3,26 +3,24 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Expose internal tools through the native `antenia:` mise backend
+# Exposer les paquets internes via `antenia:`
 
-## Context and Problem Statement
+## Problème
 
-A package outside an employee's profile must still be discoverable, installable by name and usable as a versioned requirement in a project's `mise.toml`. Company CLIs can be written in different languages and can call one another. Mise must also manage their SDKs.
+Un outil hors profil doit rester accessible par son nom, y compris dans le `mise.toml` d’un projet. Les commandes internes peuvent utiliser différents langages et avoir besoin de SDK que mise gère déjà.
 
-## Considered Options
+## Options envisagées
 
-* Implement a mise backend for the company's catalog.
-* Declare `http:` URLs in each environment and use an extra environment or custom task for optional tools.
-* Distribute the CLIs and their runtimes through a private Scoop bucket.
+- Écrire un module de distribution pour mise.
+- Déclarer les URL `http:` dans chaque environnement et ajouter des tâches pour les outils facultatifs.
+- Distribuer commandes et dépendances via un dépôt Scoop privé.
 
-## Decision Outcome
+## Décision
 
-Register the Lua `antenia:` backend during bootstrap for every profile, even one that selects no tools. Its [hooks](../../hooks/) list packages and versions, install a release and expose its executable directory. A catalog identifier can be discovered with `mise search`, selected with `mise use`, or pinned in a project's `[tools]` table. `http:` alone would require the download configuration to be loaded already; Scoop would put installation and version selection outside the required mise workflow.
+L’inscription enregistre le module Lua `antenia:`, même en l’absence de profil. Ses [points d’entrée](../../hooks/) listent les paquets et leurs versions, installent une version et ajoutent son dossier d’exécutables au `PATH`. Ainsi, `mise search`, `mise use` et la table `[tools]` utilisent le même identifiant. Avec `http:`, chaque poste aurait déjà besoin de la configuration de téléchargement. Scoop introduirait un second gestionnaire pour l’installation et la sélection des versions.
 
-Keep SDKs as mise tools. Mise's `depends` orders installation of selected tools; it does not select missing dependencies. A profile that needs dependencies installed during enrollment must declare them. A tool that can be installed independently must also arrange for its required runtime and commands to be available when invoked.
+Les SDK restent des outils mise. `depends` ordonne les installations ; il ne sélectionne pas une dépendance absente. Un profil doit donc déclarer les dépendances dont il a besoin dès l’inscription. Un paquet facultatif doit aussi pouvoir trouver son environnement d’exécution lorsqu’on le lance seul.
 
-### Consequences
+## Conséquences
 
-* One-off runs, personal defaults and project pins use standard mise commands. Publishing a tool does not add it to anyone's profile.
-* Runtime dependencies can install on first use when mise's exec auto-install is enabled. With it disabled, callers must install those dependencies first.
-* The company maintains the catalog lookup and installation hooks, including archive verification as specified in [ADR-0003](0003-git-release-catalog.md).
+Publier un outil le rend disponible sans l’ajouter à un profil. Quand l’installation automatique de `mise exec` est activée, un environnement manquant peut être installé au premier lancement ; sinon, l’utilisateur doit l’installer au préalable. Le projet maintient la recherche dans le catalogue et la [vérification des archives](0003-git-release-catalog.md).

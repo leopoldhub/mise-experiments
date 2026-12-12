@@ -1,46 +1,46 @@
-# Package and artifact reference
+# Manifestes et fichiers de distribution
 
-The [publisher](../../scripts/build-release.py) reads `packages/leohub-<name>/package.toml`. The catalog ID is `antenia:<name>`. LeoHub release numbers are independent of Node metadata, SDK versions and WinGet installer versions.
+Le [script de publication](../../scripts/build-release.py) lit `packages/leohub-<nom>/package.toml`. L’identifiant dans le catalogue est `antenia:<nom>`. Le numéro de version LeoHub est indépendant des métadonnées Node, des versions des SDK et des versions des installateurs WinGet.
 
-| Common field | Meaning |
+| Champ commun | Signification |
 | --- | --- |
-| `name` | Lowercase letters and digits, with optional hyphen-separated components. |
-| `version` | Three numeric components for archives; two to four for WinGet recipes. |
-| `description` | Text returned by `mise search`. |
+| `name` | Lettres minuscules et chiffres ; un tiret peut séparer deux composants. |
+| `version` | Trois composants numériques pour une archive ; deux à quatre pour une recette WinGet. |
+| `description` | Texte affiché par `mise search`. |
 
-## Archive packages
+## Paquets distribués en archive
 
-| Field | Meaning |
+| Champ | Signification |
 | --- | --- |
-| `tools` | Runtime selectors passed to `mise exec`; also used by the build command. |
-| `run` | Application command, e.g. `python apply.py` or `npm start`. The publisher generates `bin/leohub-<name>.cmd`. |
-| `short_launcher` | `true` adds `bin/<name>.cmd` for the same `run` command. |
-| `python_console` | Alternative to `run`: a single `.py` file and one versioned Python tool. Generates `bin/<name>.exe` with a distlib launcher and embedded Python entry point. Incompatible with `apply`. |
-| `build` | Optional command run in a temporary copy before collecting files. |
-| `files` | List of files or directories to include under `app/`; may be empty for standalone Python CLIs. |
-| `apply` | Omitted: manual CLI. `install`: run `apply` after install or reinstall. `sync`: also run `apply` after global tool upgrades during Windows bootstrap. |
+| `tools` | Outils et versions que `mise exec` utilise pour exécuter le paquet et sa commande de construction. |
+| `run` | Commande de l’application, par exemple `python apply.py` ou `npm start`. Le script de publication génère `bin/leohub-<nom>.cmd`. |
+| `short_launcher` | La valeur `true` ajoute `bin/<nom>.cmd` pour la même commande `run`. |
+| `python_console` | Alternative à `run` : un seul fichier `.py` et une version de Python dans `tools`. Produit `bin/<nom>.exe` avec un lanceur distlib et un point d’entrée Python intégré. Incompatible avec `apply`. |
+| `build` | Commande facultative exécutée dans une copie temporaire avant la collecte des fichiers. |
+| `files` | Fichiers ou dossiers à inclure sous `app/`. La liste peut être vide pour une commande Python autonome. |
+| `apply` | Champ absent : exécution manuelle. `install` : exécuter `apply` après installation ou réinstallation. `sync` : l’exécuter aussi après la mise à niveau des outils globaux pendant la synchronisation Windows. |
 
-The `.cmd` launcher runs from the installed `app/`, forwards arguments and returns the exit code. `LEOHUB_CALLER_CWD` records the caller’s directory. For Node packages `scripts.start` belongs in `package.json`; the launcher uses `npm start --` and suppresses npm’s banner. The [kill-port manifest](../../packages/leohub-kill-port/package.toml) uses `npm ci` with a committed lockfile and ships runtime dependencies. Workstations need the runtime but do not fetch npm dependencies.
+Le lanceur `.cmd` travaille depuis le `app/` installé, transmet les arguments et renvoie le code de sortie. `LEOHUB_CALLER_CWD` conserve le répertoire d’appel. Pour Node, `scripts.start` se déclare dans `package.json` ; le lanceur utilise `npm start --` sans la bannière npm. Le [manifeste de kill-port](../../packages/leohub-kill-port/package.toml) utilise `npm ci` avec un fichier de verrouillage suivi dans Git et inclut les dépendances dans le ZIP. Les postes ont besoin de Node, mais n’ont pas à télécharger ces dépendances depuis npm.
 
-Apply commands run as the enrolled user. An install during sync can run `apply` twice, so it must tolerate repeats and retries after partial changes. A failure at install fails the install; a failure during sync stops the sync. Uninstall does not undo external changes.
+Les commandes `apply` s’exécutent sous le compte inscrit. Une première installation pendant la synchronisation peut lancer `apply` deux fois : la commande doit supporter les répétitions et les reprises après une modification partielle. Un échec pendant l’installation fait échouer celle-ci ; un échec pendant la synchronisation l’interrompt. Désinstaller le paquet n’annule pas ses modifications externes.
 
-## WinGet recipes
+## Recettes WinGet
 
-| Field | Meaning |
+| Champ | Signification |
 | --- | --- |
-| `winget` | Exact WinGet package ID or Store product ID; one-to-one mapping to the catalog name. No ZIP or launcher. |
-| `winget_source` | `winget` (default) or `msstore`. |
-| `winget_scope` | `user` (default), `machine`, or `auto`. Explicit scopes remain strict during detection and upgrades. |
-| `winget_version` | Omitted: use recipe version. Numeric: install the pin or upgrade an older copy; leave equal/newer copies alone. `latest`: let WinGet choose on each install or global sync. |
-| `winget_options.install`, `winget_options.upgrade` | Arrays of individual arguments allowed by the [option schema](../../scripts/winget-options.json). Cannot override identity, source or scope. |
+| `winget` | Identifiant WinGet exact ou identifiant produit du Microsoft Store. Un nom du catalogue correspond à un seul identifiant fournisseur et réciproquement. Aucun ZIP ni lanceur. |
+| `winget_source` | `winget` (par défaut) ou `msstore`. |
+| `winget_scope` | `user` (par défaut), `machine` ou `auto`. Une portée explicite s’applique aussi à la détection et aux mises à niveau. |
+| `winget_version` | Champ absent : version de la recette. Valeur numérique : installer cette version, mettre à niveau une copie plus ancienne et conserver une copie égale ou plus récente. `latest` : laisser WinGet choisir lors de l’installation ou de la synchronisation globale. |
+| `winget_options.install`, `winget_options.upgrade` | Listes d’arguments individuels autorisés par le [schéma des options](../../scripts/winget-options.json). Ces options ne peuvent remplacer l’identifiant, la source ou la portée. |
 
-Mise records the recipe; `winget list --id <vendor-id> --exact` reports the application. If a pinned version cannot be compared, the adapter reports the mismatch without changing the app.
+Mise indique la version de la recette ; `winget list --id <identifiant> --exact` indique celle de l’application. Si la comparaison avec une version imposée est impossible, LeoHub signale l’erreur et conserve l’installation.
 
-## Outputs
+## Fichiers produits
 
-| Path | Contents |
+| Chemin | Contenu |
 | --- | --- |
-| `artifacts/catalog.json` | Published descriptions and release records. Archive records have `sha256` and optional `apply`; WinGet records carry the vendor policy. |
-| `artifacts/releases/leohub-<name>-<version>.zip` | Published Windows package. The backend verifies the checksum before extracting it. |
-| `dist/catalog.json`, `dist/releases/` | Local build output from working-tree manifests. A full build lists all current packages; a single-package build updates the local catalog. |
-| `dist/leohub-static.tar.gz` | Workstation layout: enrollment-only `mise.toml`, defaults template, common config, profiles, account environment, backend metadata/hooks/Lua libraries, runtime scripts and WinGet options, `artifacts/catalog.json` and referenced ZIPs. Excludes Git metadata, tests and authoring sources. |
+| `artifacts/catalog.json` | Descriptions et versions publiées. Pour une archive : `sha256` et éventuellement `apply`. Pour WinGet : paramètres d’installation du logiciel tiers. |
+| `artifacts/releases/leohub-<nom>-<version>.zip` | Paquet Windows publié. Le module `antenia:` vérifie son empreinte avant extraction. |
+| `dist/catalog.json`, `dist/releases/` | Résultat local de la construction à partir des manifestes de travail. Une construction complète liste tous les paquets actuels ; la construction d’un seul paquet actualise le catalogue local. |
+| `dist/leohub-static.tar.gz` | Fichiers destinés aux postes : `mise.toml` d’inscription, modèle des réglages, configuration commune, profils, variables du compte, métadonnées et modules Lua, scripts Windows, options WinGet, `artifacts/catalog.json` et ZIP référencés. Les sources de construction, les tests et les métadonnées Git en sont exclus. |

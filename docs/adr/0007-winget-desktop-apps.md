@@ -3,38 +3,33 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Manage selected WinGet apps without downgrades or automatic removal
+# Gérer les applications WinGet sans rétrogradation ni désinstallation automatique
 
-## Context and Problem Statement
+## Problème
 
-Some Windows desktop applications must be installed through WinGet, but employees should discover and select them through the same `antenia:` catalog as internal tools. A desktop app may already be installed independently, may update itself, and generally has only one installation for the user. Mise can retain several recipe versions for that same app.
+Une application Windows peut déjà être installée avant l’inscription ou recevoir une mise à jour indépendante. Mise peut conserver plusieurs versions d’une recette ; Windows utilise en général une seule installation de l’application dans une portée donnée.
 
-## Considered Options
+## Options envisagées
 
-* Publish a LeoHub recipe that delegates installation and upgrades to WinGet, with manual removal.
-* Declare the app only in mise's `bootstrap.packages`; this covers profile installs but does not publish a `antenia:` tool for optional or project use.
-* Track who installed the app and delegate removal to WinGet when mise discards its receipt. A reinstall of the same version cannot reliably be distinguished from the original installation.
+- Publier une recette `antenia:` qui délègue à WinGet les installations et mises à niveau.
+- Déclarer l’application dans `bootstrap.packages`, sans outil de catalogue utilisable hors profil.
+- Mémoriser qui a installé l’application et la supprimer avec la recette. Une réinstallation indépendante de la même version rendrait cette attribution incertaine.
 
-## Decision Outcome
+## Décision
 
-Select the adapter approach. Each recipe maps one stable catalog name to one exact WinGet ID. The catalog holds the recipe without a ZIP. `mise ls` reports the **recipe version**; WinGet reports the **installed application version**. Selecting the recipe authorizes management of an existing install in the declared scope regardless of who installed it. There is no ownership marker or side-by-side activation of vendor versions.
+Chaque recette associe un nom stable du catalogue à un identifiant WinGet exact, sans ZIP. Mise indique la version de recette ; WinGet indique la version installée. Une sélection autorise la gestion d’une installation existante dans la portée déclarée, quelle que soit son origine. Changer de projet ne fait pas basculer Windows entre plusieurs versions de l’application.
 
-Keep the vendor version policy separate from the mise request. Requesting `latest` in mise selects the newest recipe; only the recipe's `winget_version` determines whether to track upstream releases.
+Dans mise, `latest` demande la dernière recette. Dans la recette, `winget_version` détermine la version du logiciel :
 
-| Recipe policy | If missing | If already installed |
+| Valeur de `winget_version` | Application absente | Application présente |
 | --- | --- | --- |
-| Numeric `winget_version`, or omitted (defaults to recipe version) | Install with `--version` set to the pin. | Upgrade an older version to the pin. Leave an equal or newer version alone. If a pinned version comparison is not possible, report it and leave the app untouched. |
-| `winget_version = "latest"` | Let WinGet select the newest applicable installer in the declared scope. | Use unpinned `winget upgrade` when reconciling; an already-current result is success. Global sync can pick up an upstream release without a new recipe. |
+| Numéro, ou champ absent (version de la recette) | Installer avec `--version` et le numéro voulu. | Mettre à niveau une copie plus ancienne. Conserver une copie égale ou plus récente. Si la comparaison échoue, signaler le problème sans modifier l’installation. |
+| `latest` | Laisser WinGet choisir le dernier installateur compatible avec la portée. | Demander une mise à niveau sans numéro imposé. Si la version est déjà à jour, la synchronisation réussit. |
 
-Authors can supply allowlisted `install` and `upgrade` argument arrays. The [adapter](../../scripts/winget-app.ps1) controls the ID, source, scope, version and noninteractive flags. Numeric comparisons use components, so `1.10` is newer than `1.9` and `1.2.3.0` equals `1.2.3`.
+Les arguments `install` et `upgrade` doivent figurer dans le [schéma autorisé](../../scripts/winget-options.json). Le [script WinGet](../../scripts/winget-app.ps1) garde la maîtrise de l’identifiant, de la source, de la portée, de la version et des options non interactives. La comparaison est numérique : `1.10` est postérieur à `1.9` et `1.2.3.0` équivaut à `1.2.3`.
 
-**Mise never uninstalls the WinGet app.** Unuse, uninstall and pruning can discard mise's local selection or receipt. Removing the Windows app requires a separate manual WinGet uninstall. Remove the active declaration first if the app should stay absent.
+## Conséquences
 
-### Consequences
+La portée par défaut est `user`. `machine` peut demander des droits administrateur. Avec `auto`, la recette recherche d’abord l’installation utilisateur, puis celle de la machine ; pour une nouvelle installation, elle demande la portée utilisateur, vérifie le résultat et conserve la portée détectée lors des mises à niveau.
 
-* A numeric vendor pin specifies the version to install or upgrade to, not a reason to downgrade a newer installation. Different project selections cannot switch the installed desktop app when the user changes directories.
-* User scope is the default. A recipe can explicitly declare `winget_scope = "machine"` for an all-users installer, which may require administrator approval. A recipe for an installer that chooses its own scope can opt into `"auto"`: prefer an existing user installation, otherwise use an existing machine installation, or request user scope for a new install. Verify the resulting registration and upgrade it in the detected scope. The [per-operation options schema](../../scripts/winget-options.json) does not allow an argument to override that declaration.
-
-### Confirmation
-
-The [adapter lifecycle tests](../../tests/winget-app.ps1) use a WinGet test double to check pinned and floating requests, numeric comparisons, validation failures and the absence of an uninstall operation. They do not execute a vendor installer.
+La suppression d’une sélection ou d’une installation dans mise ne désinstalle pas l’application Windows. Pour la retirer du poste, il faut supprimer sa déclaration active puis la désinstaller séparément. Les [tests du script WinGet](../../tests/winget-app.ps1) simulent installations, mises à niveau et erreurs sans lancer d’installateur tiers.

@@ -3,32 +3,30 @@ status: accepted
 date: 2026-12-12
 ---
 
-# Apply configuration packages on install and optionally on every sync
+# Appliquer les paquets de configuration à l’installation et à la synchronisation
 
-## Context and Problem Statement
+## Problème
 
-Some internal packages ensure user settings rather than provide a daily-use CLI. Installing new files is insufficient if the desired setting must change immediately or be restored after a local edit. An employee should also be able to run the same repair manually.
+Pour configurer HTTPS ou activer WSL, copier les fichiers ne suffit pas. Le réglage doit pouvoir prendre effet à l’installation, être rétabli après une modification locale ou être réappliqué à la demande.
 
-## Considered Options
+## Options envisagées
 
-* Ship an idempotent `apply` command and declare when LeoHub invokes it.
-* Use an npm lifecycle script or rely on employees to run a repair command.
-* Attach a tool post-install command only to the role that selects the package.
+- Fournir une commande `apply` répétable et déclarer ses conditions d’exécution.
+- Utiliser un script npm de cycle de vie ou demander une intervention manuelle.
+- Définir une action après installation dans le seul profil qui sélectionne le paquet.
 
-## Decision Outcome
+## Décision
 
-For a simple managed file, use mise's dotfile support directly. For executable configuration logic, give the package an `apply` subcommand and record one optional policy **per release** in `package.toml`:
+Pour un simple fichier de configuration, utiliser les fichiers gérés par mise. Pour une configuration qui exige du code, le manifeste déclare une politique `apply` par version :
 
-| Policy | Trigger |
+| Valeur | Déclenchement |
 | --- | --- |
-| Omitted | No automatic apply. |
-| `apply = "install"` | The [install hook](../../hooks/backend_install.lua) invokes the newly verified and extracted release's launcher with `apply`, including on reinstall or upgrade. |
-| `apply = "sync"` | The same install action, plus [reapplication after tool upgrades](../../scripts/apply-selected.ps1) on Windows while the package is globally selected. |
+| Absente | Aucun lancement automatique. |
+| `install` | Le [module d’installation](../../hooks/backend_install.lua) appelle `apply` via le lanceur de l’archive vérifiée et extraite, y compris après réinstallation ou mise à niveau. |
+| `sync` | Même comportement, puis [nouvelle application](../../scripts/apply-selected.ps1) après les mises à niveau globales sous Windows si le paquet reste sélectionné. |
 
-Use the installed command for manual repair as well. This works for optional installs outside a role; npm's `postinstall` would not run when mise extracts a prebuilt archive.
+Le même lanceur sert aux réparations manuelles et aux installations hors profil. Un script npm `postinstall` ne s’exécuterait pas à l’extraction d’une archive préconstruite.
 
-### Consequences
+## Conséquences
 
-* A first bootstrap may apply the same release twice. Authors must make `apply` idempotent, safe to retry after partial changes, and nonzero on failure.
-* Sync reconciles one selected version of a configuration package per user. Failures are reported; external changes are not automatically rolled back or undone on uninstall.
-* Commands run with the enrolled user's permissions. Declaring a package does not grant privileges for machine-level registry or certificate changes.
+Une première synchronisation peut appliquer deux fois la même version. La commande doit supporter les répétitions, pouvoir reprendre après une modification partielle et signaler un échec par un code de sortie non nul. La synchronisation applique une seule version sélectionnée par utilisateur. Un échec ou une désinstallation n’annule pas les effets externes. Le paquet s’exécute avec les droits de l’utilisateur ; sa déclaration ne confère pas de privilèges sur la machine.

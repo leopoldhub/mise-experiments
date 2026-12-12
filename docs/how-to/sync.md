@@ -1,6 +1,6 @@
-# Keep a workstation in sync
+# Synchroniser un poste
 
-From your home directory, update the enrolled checkout and apply your effective global selections:
+Depuis votre dossier personnel, récupérez les modifications du dépôt, appliquez les sélections globales, puis vérifiez le profil et les versions actives :
 
 ```powershell
 Set-Location $HOME
@@ -9,11 +9,11 @@ mise exec -- leohub list
 mise ls --current
 ```
 
-The saved fragment supplies the repo, checkout and profile. If an older fragment lacks `[bootstrap.repos]`, repeat the [original enrollment](../tutorials/first-workstation.md) once with the intended profile. A retired profile falls back to common defaults. Remove personal pins for withdrawn versions if they block installation. For the release reset, use the [1.0.0 migration guide](catalog-reset.md) first.
+Le fragment d’inscription contient le dépôt, son chemin local et le profil. S’il date d’avant l’ajout de `[bootstrap.repos]`, reprenez une fois la [commande d’inscription](../tutorials/first-workstation.md) avec le profil voulu. Si le profil a été supprimé, le poste revient aux outils communs. Corrigez les versions retirées dans vos sélections personnelles si elles bloquent l’installation. Pour la réinitialisation du catalogue, suivez d’abord le [guide de migration vers la version 1.0.0](catalog-reset.md).
 
-## Run the update hourly
+## Planifier une mise à jour toutes les heures
 
-Register the task once as the enrolled user, after enrollment in the standard `<mise config directory>\leohub` layout. The job needs `mise.exe` on PATH, noninteractive Git read access and permission to run the checkout’s PowerShell scripts.
+Enregistrez la tâche une fois avec le compte inscrit, pour un dépôt installé sous `leohub` dans le répertoire de configuration de mise. Ce compte doit trouver `mise.exe` dans son `PATH`, pouvoir lire le dépôt Git sans saisie interactive et avoir l’autorisation d’exécuter ses scripts PowerShell.
 
 ```powershell
 $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
@@ -24,6 +24,6 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
 Register-ScheduledTask -TaskName 'LeoHub workstation sync' -Action $action -Trigger $trigger -Settings $settings
 ```
 
-Check `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'` after the first run; `LastTaskResult` should be `0`. If you already have a task that calls `mise bootstrap` directly, change its action to the script above. A task that already calls `sync-workstation.cmd` picks up changes on checkout updates.
+Après la première exécution, lancez `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'` : `LastTaskResult` doit valoir `0`. Si votre tâche appelle déjà `sync-workstation.cmd`, elle utilisera la nouvelle version du script lors des mises à jour du dépôt. Si elle appelle directement `mise bootstrap`, remplacez son action par celle indiquée ci-dessus.
 
-The [scheduled updater](../../scripts/sync-workstation.ps1) updates WinGet installations of mise through `jdx.mise`, and standalone binaries through `mise self-update`, before launching bootstrap. If the updater fails, the next scheduled run retries. An offline workstation catches up on the next successful run.
+Le [script planifié](../../scripts/sync-workstation.ps1) met à jour mise avant de lancer la synchronisation : il utilise WinGet (`jdx.mise`) pour une installation WinGet et `mise self-update` pour un exécutable autonome. En cas d’échec ou d’absence de connexion, la tâche réessaie à l’échéance suivante.

@@ -1,10 +1,10 @@
-# Test a separate enrollment or recover a conflicting checkout
+# Tester une inscription séparée ou résoudre un conflit de dépôt
 
-Use a disposable Windows account or VM to isolate desktop apps, certificate stores and environment changes. Separate mise directories alone isolate the backend, installs and configuration, **not** the Windows account or machine-wide effects.
+Pour isoler aussi les applications, les certificats et les paramètres Windows, utilisez un compte de test ou une machine virtuelle. Des répertoires mise séparés isolent le catalogue, les outils et leur configuration, mais les opérations portant sur le compte ou la machine restent effectives.
 
-## Set up a second mise environment
+## Créer un deuxième environnement mise
 
-Open a new PowerShell window. Before running mise, redirect all four directories to a fresh location:
+Dans une nouvelle fenêtre PowerShell, redirigez les quatre répertoires vers un emplacement neuf avant d’exécuter mise :
 
 ```powershell
 Set-Location $HOME
@@ -16,10 +16,10 @@ mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-
 mise config ls
 ```
 
-Redirect any explicit subdirectory overrides such as `MISE_PLUGINS_DIR` too. Avoid `#` in the path: mise interprets it as a ref in plugin sources. Check `mise config ls` for the test fragment before applying a profile. Use the same variables when reopening the test environment. Skip scheduled-task registration for this checkout.
+Redirigez aussi les éventuelles variables qui imposent un sous-répertoire, comme `MISE_PLUGINS_DIR`. Évitez `#` dans le chemin : mise l’interprète comme une référence Git dans l’adresse d’une extension. Vérifiez que `mise config ls` mentionne le fragment de test avant d’appliquer un profil. Réutilisez les mêmes variables pour rouvrir cet environnement. N’enregistrez pas de tâche planifiée pour cette copie du dépôt.
 
-## Recover a conflicting checkout
+## Résoudre un conflit sur `config.toml`
 
-If `mise bootstrap --update` reports local changes to a tracked root `config.toml`, check whether the global config directory itself is the old company Git checkout. In the current layout the company repo is its `leohub/` child. A successful fetch does not mean Git applied the update.
+Si `mise bootstrap --update` signale des modifications locales dans le `config.toml` à la racine, vérifiez si le répertoire de configuration globale est lui-même l’ancien dépôt de l’entreprise. Dans l’organisation actuelle, le dépôt se trouve dans son sous-répertoire `leohub/`. Une récupération Git réussie ne signifie pas que Git a pu appliquer les changements.
 
-Leave the old tree intact. Enroll in a fresh sibling directory using the steps above. Compare `git -C <old-directory> diff HEAD -- config.toml` and inspect ignored `*.local.toml` files. After verifying the new enrollment, copy the personal declarations you need. Do not copy the old company bootstrap hooks or plugin paths over the new defaults. In a current-layout checkout with legitimate local edits, resolve those edits before retrying the fast-forward.
+Conservez l’ancienne copie. Inscrivez le poste dans un répertoire voisin neuf en suivant les étapes ci-dessus. Examinez `git -C <ancien-répertoire> diff HEAD -- config.toml` et les fichiers `*.local.toml` ignorés par Git. Une fois la nouvelle inscription vérifiée, recopiez les sélections personnelles utiles, sans reprendre les anciens chemins d’extensions ni les commandes de démarrage de l’entreprise. Si la copie suit déjà l’organisation actuelle, réglez les modifications locales avant de retenter la mise à jour en avance rapide.

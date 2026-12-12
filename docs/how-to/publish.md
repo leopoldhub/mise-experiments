@@ -1,6 +1,6 @@
-# Build and publish an Antenia package
+# Construire, vérifier et publier un paquet
 
-Use a contributor clone with mise installed and access to the build dependencies. From the repository root:
+Depuis une copie de travail du dépôt avec mise installé et un accès aux dépendances de construction, lancez à la racine :
 
 ```sh
 mise trust
@@ -8,21 +8,21 @@ mise install
 mise run build
 ```
 
-Look in `dist/` for the local catalog, release ZIPs and `leohub-static.tar.gz`. Building does not enroll the machine. To rebuild just one package while editing it, run `mise run build packages/leohub-kill-port`.
+Vous trouverez le catalogue local, les ZIP et `leohub-static.tar.gz` dans `dist/`. La construction n’inscrit pas la machine. Pour reconstruire un seul paquet pendant vos modifications, lancez par exemple `mise run build packages/leohub-kill-port`.
 
-## Publish a change
+## Publier une modification
 
-1. Edit the appropriate `packages/leohub-<name>/package.toml` and sources. For a new tool, create a directory following the [manifest reference](../reference/packages.md). For an existing release, choose a **new recipe version**. Keep vendor versions in `winget_version`. Commit `package-lock.json` when changing Node dependencies.
-2. Build the package locally. For an archive package, inspect the ZIP in `dist/releases/` and exercise its Windows entry point. For a WinGet recipe, check its exact ID, source, scope and vendor version policy in `dist/catalog.json`.
-3. Run the publisher with the directory you just verified. For example:
+1. Modifiez le manifeste `packages/leohub-<nom>/package.toml` et les sources du paquet. Pour créer un paquet, ajoutez un répertoire en suivant la [référence des manifestes](../reference/packages.md). Si une version existe déjà, choisissez un **nouveau numéro de recette**. Pour WinGet, indiquez la version du logiciel tiers dans `winget_version`. Si vous changez des dépendances Node, incluez `package-lock.json` dans le commit.
+2. Construisez le paquet localement. Pour une archive, inspectez le ZIP dans `dist/releases/` et essayez sa commande sous Windows. Pour une recette WinGet, vérifiez dans `dist/catalog.json` l’identifiant exact, la source, la portée et la version demandée au fournisseur.
+3. Publiez le paquet que vous venez de vérifier. Par exemple :
 
    ```sh
    mise exec -- python scripts/build-release.py packages/leohub-kill-port
    ```
 
-4. Review the diff and commit the source, `artifacts/catalog.json` and any generated release ZIP together. Keep existing releases available for pinned projects. The `1.0.0` catalog reset was a one-time replacement; the publisher still rejects changed bytes under an existing version.
-5. Push the commit. Users can sync and find the tool with `mise search antenia:`. To roll it out as a default, change the relevant profile; a catalog addition alone is optional.
+4. Vérifiez les différences et incluez les sources, `artifacts/catalog.json` et le ZIP éventuel dans le même commit. Conservez les versions déjà publiées pour les projets qui les ont fixées. La réinitialisation à `1.0.0` était exceptionnelle ; le script refuse de remplacer une archive par un contenu différent sous le même numéro.
+5. Poussez le commit. Les utilisateurs peuvent synchroniser leur poste et retrouver le paquet avec `mise search antenia:`. Pour en faire un outil par défaut, modifiez aussi le profil voulu ; une publication seule laisse le paquet facultatif.
 
-## Prepare a workstation snapshot for static hosting
+## Préparer une archive pour un hébergement statique
 
-Run `mise run build` after publishing and inspect `tar -tzf dist/leohub-static.tar.gz`. Extract the archive at the document root to preserve its paths. It includes the published catalog and matching release bytes, plus local versions not yet published. A local rebuild of an existing version does not replace its published ZIP in the snapshot. See the [archive layout](../reference/packages.md#outputs). Serving those files over HTTP alone does not change the Git-based enrollment or update commands.
+Après la publication, lancez `mise run build` puis inspectez `tar -tzf dist/leohub-static.tar.gz`. Extrayez l’archive à la racine du site pour préserver les chemins. Elle contient le catalogue publié, les ZIP correspondants et les versions locales encore inédites. Reconstruire localement une version existante ne remplace pas son ZIP publié dans cette archive. Consultez la [liste des fichiers produits](../reference/packages.md#fichiers-produits). Mettre ces fichiers sur un serveur HTTP ne modifie pas les commandes d’inscription et de mise à jour, qui utilisent toujours Git.

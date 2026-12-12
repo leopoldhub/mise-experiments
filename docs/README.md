@@ -1,26 +1,26 @@
-# LeoHub documentation
+# Documentation de LeoHub
 
-Use LeoHub to manage Antenia’s Windows tools without giving up your personal mise configuration. If you already used the catalog before the version reset, start with [Move to the rebuilt 1.0.0 catalog](how-to/catalog-reset.md).
+Si votre poste utilisait le catalogue avant sa réinitialisation, commencez par le [guide de migration vers la version 1.0.0](how-to/catalog-reset.md).
 
-## Tutorial
+## Tutoriel
 
-[Enroll your first workstation](tutorials/first-workstation.md). Set up a fresh Windows account, find a package and run it without joining a developer profile.
+[Inscrire un premier poste Windows](tutorials/first-workstation.md) : depuis un compte neuf, accédez au catalogue et lancez un outil sans rejoindre le profil de développement.
 
-## How-to guides
+## Guides pratiques
 
-- [Join or leave a profile, select an optional tool, or pin it for a project](how-to/manage-tools.md)
-- [Move an existing installation to the 1.0.0 catalog](how-to/catalog-reset.md)
-- [Sync a workstation manually or on a schedule](how-to/sync.md)
-- [Test a separate enrollment or recover from a conflicting checkout](how-to/test-enrollment.md)
-- [Enable WSL for Docker, check Tomcat HTTPS, stop a listener, or update saved HeidiSQL passwords](how-to/windows-tools.md)
-- [Build, test and publish a package](how-to/publish.md)
+- [Changer de profil, installer un outil facultatif ou fixer sa version dans un projet](how-to/manage-tools.md)
+- [Passer au catalogue 1.0.0 sur un poste existant](how-to/catalog-reset.md)
+- [Synchroniser un poste à la demande ou toutes les heures](how-to/sync.md)
+- [Tester une inscription séparée ou résoudre un conflit de dépôt](how-to/test-enrollment.md)
+- [Activer WSL pour Docker, vérifier HTTPS dans Tomcat, libérer un port ou modifier les mots de passe enregistrés dans HeidiSQL](how-to/windows-tools.md)
+- [Construire, vérifier et publier un paquet](how-to/publish.md)
 
-## Reference
+## Référence
 
-- [Catalog, profiles, commands and Windows settings](reference/catalog.md)
-- [Package manifests, release policies and archive layouts](reference/packages.md)
+- [Catalogue, profils, commandes et paramètres Windows](reference/catalog.md)
+- [Manifestes, règles de version et contenu des archives](reference/packages.md)
 
-## Explanation
+## Explications
 
-- [Why a profile change can leave an application installed](explanation/profiles-and-installations.md)
-- [Architecture decision records](adr/README.md): the reasons behind enrollment, package distribution, sync and WinGet support.
+- [Pourquoi une application reste installée après avoir quitté un profil](explanation/profiles-and-installations.md)
+- [Décisions d’architecture](adr/README.md) : les choix qui déterminent l’inscription, la distribution des paquets, la synchronisation et l’intégration à WinGet.
