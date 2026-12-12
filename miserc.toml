@@ -1,3 +1,0 @@
-[env_sets]
-developer = ["digest"]
-qa = ["digest", "verify"]

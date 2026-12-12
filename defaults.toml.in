@@ -1,0 +1,17 @@
+[dotfiles]
+"~/.config/leohub/workstation.json" = { source = "../leohub/workstation.json", mode = "copy" }
+
+[plugins]
+"vfox-backend:leohub" = "{{ mise_config_dir }}/leohub"
+
+# Register the catalog even for PO, whose profile installs no company tools.
+[bootstrap.hooks]
+pre-tools = "mise plugins install --yes vfox-backend:leohub"
+# Install handles missing tools; upgrade resolves floating workstation requests again.
+post-tools = [
+    "mise upgrade --global --yes",
+    '''{% if os() == "windows" %}powershell.exe -NoProfile -NonInteractive -File "{{ mise_config_dir }}/leohub/scripts/apply-selected.ps1"{% endif %}''',
+]
+
+[settings.write_targets]
+tools = "{{ mise_config_dir }}/config.local.toml"

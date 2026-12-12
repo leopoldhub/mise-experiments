@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-$env:MISE_CONFIG_DIR = Split-Path -Parent $PSScriptRoot
+$checkout = Split-Path -Parent $PSScriptRoot
+$env:MISE_CONFIG_DIR = Split-Path -Parent $checkout
 Set-Location -LiteralPath $HOME
 
 # Inspect the executable on PATH, not whether some other copy is in WinGet.
@@ -15,6 +16,9 @@ if ($paths -match '[\\/](Microsoft[\\/]WinGet|Program Files[\\/]WinGet)[\\/](Pac
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# WinGet can replace the executable. Resolve mise afresh for this invocation.
-& mise.exe bootstrap --update --yes
-exit $LASTEXITCODE
+# Pull only the company checkout, then use its current enrollment code and saved profile.
+$origin = & git -C $checkout config --get remote.origin.url
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& git -C $checkout pull --ff-only
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& (Join-Path $PSScriptRoot 'enroll.ps1') -Repository $origin -AlreadyUpdated

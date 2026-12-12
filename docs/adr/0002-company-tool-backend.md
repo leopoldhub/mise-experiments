@@ -17,9 +17,9 @@ A package outside an employee's profile must still be discoverable, installable 
 
 ## Decision Outcome
 
-Register the Lua `leohub:` backend during bootstrap for every profile, even one that selects no tools. Its [hooks](../../hooks/) list packages and versions, install a release and expose its executable directory. Profiles, `mise search leohub:`, `mise use -g leohub:verify` and project declarations such as `"leohub:verify" = "1.3.1"` all address the same tool. `http:` alone would require the download configuration to be loaded already; Scoop would put installation and version selection outside the required mise workflow.
+Register the Lua `leohub:` backend during bootstrap for every profile, even one that selects no tools. Its [hooks](../../hooks/) list packages and versions, install a release and expose its executable directory. A catalog identifier can be discovered with `mise search`, selected with `mise use`, or pinned in a project's `[tools]` table. `http:` alone would require the download configuration to be loaded already; Scoop would put installation and version selection outside the required mise workflow.
 
-Keep SDKs as mise tools. For example, [digest](../../config.digest.toml) selects `node = "26"`, while [verify](../../config.verify.toml) depends on digest. Mise's `depends` orders installation of selected tools; it does not select missing dependencies. The sample `qa` profile therefore selects the full chain up front. For standalone use, the verifier explicitly invokes its required digest release through `mise exec`; the digest launcher selects Node 26.
+Keep SDKs as mise tools. Mise's `depends` orders installation of selected tools; it does not select missing dependencies. A profile that needs dependencies installed during enrollment must declare them. A tool that can be installed independently must also arrange for its required runtime and commands to be available when invoked.
 
 ### Consequences
 

@@ -17,11 +17,11 @@ Package authors need to declare a name, version, runtime, files and commands wit
 
 ## Decision Outcome
 
-Use `package.toml` for LeoHub release metadata: the catalog name and version, description, mise tools, optional build command, files to ship and run command. Keep `package.json` for ordinary npm metadata, including `scripts.start` and dependencies. For example, the [UUID manifest](../../packages/leohub-uuid/package.toml) says `run = "npm start"`; its [npm start script](../../packages/leohub-uuid/package.json) chooses the JavaScript entry point.
+Use `package.toml` for LeoHub release metadata: the catalog name and version, description, mise tools, optional build command, files to ship and run command. Keep `package.json` for ordinary npm metadata, including `scripts.start` and dependencies. For Node applications, the package manifest declares `run = "npm start"`; the npm start script chooses the JavaScript entry point.
 
 For Windows, the publisher generates one `.cmd` launcher in `bin/`, with the payload in `app/`. The launcher selects the runtime, runs in the installed app directory, forwards arguments and propagates the exit code. File-oriented tools can resolve relative input paths against the original caller's directory. Keep `.cmd` rather than asking authors to maintain PowerShell wrappers or introducing a compiled launcher.
 
 ### Consequences
 
-* Build tools belong on the publishing machine. For example, [CSV summary](../../packages/leohub-csv-summary/package.toml) runs `npm ci` against its committed lockfile and ships its production dependency in the ZIP. A workstation can run the package without resolving libraries from npm.
+* Build tools belong on the publishing machine. A Node package with runtime dependencies can use `npm ci` with a committed lockfile and include the resolved dependencies in its ZIP. A workstation can run the package without resolving libraries from npm.
 * Publishers must include all runtime files and choose a new release version when their contents change. These launchers target Windows; preserving older ZIPs does not imply new releases have Unix entry points.

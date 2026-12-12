@@ -17,7 +17,7 @@ Some internal packages ensure user settings rather than provide a daily-use CLI.
 
 ## Decision Outcome
 
-For a simple managed file, use mise's dotfile support directly. The shared [workstation.json](../../workstation.json), for instance, contains the example digest algorithm; mise copies it and the digest app interprets it. For executable configuration logic, give the package an `apply` subcommand and record one optional policy **per release** in `package.toml`:
+For a simple managed file, use mise's dotfile support directly. For executable configuration logic, give the package an `apply` subcommand and record one optional policy **per release** in `package.toml`:
 
 | Policy | Trigger |
 | --- | --- |

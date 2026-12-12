@@ -6,7 +6,7 @@ For enrollment, commands and release instructions, see the [workstation guide](.
 
 | ADR | Decision |
 | --- | --- |
-| [0001](0001-workstation-profiles.md) | Assign workstation defaults through mise environments; keep personal selections local. |
+| [0001](0001-workstation-profiles.md) | Layer workstation defaults into the main mise configuration; personal selections take precedence. |
 | [0002](0002-company-tool-backend.md) | Expose internal tools through the native `leohub:` mise backend. |
 | [0003](0003-git-release-catalog.md) | Distribute a catalog and immutable release artifacts in the configuration repository. |
 | [0004](0004-package-manifests.md) | Separate LeoHub packaging metadata from runtime metadata and generate Windows launchers. |
