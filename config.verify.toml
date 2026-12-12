@@ -1,0 +1,6 @@
+[tools."http:leohub-verify"]
+version = "1.1.0"
+depends = ["http:leohub-digest"]
+url = "{{ vars.release_url }}/leohub-verify-{{ version }}.zip"
+checksum = "sha256:9f5a8c61cc4624bbfb8da4650bf3fba0d9fd24c0334270cfe4de1f41c06dd459"
+bin_path = "bin"

@@ -1,0 +1,7 @@
+[dotfiles]
+"~/.config/leohub/workstation.json" = { source = "workstation.json", mode = "copy" }
+
+[vars]
+# mise_config_dir is the local Git checkout. Encode URL-reserved path characters
+# before passing the path to the HTTP backend as a file: URL.
+release_url = '''file:{{ mise_config_dir | replace(from="\\", to="/") | replace(from="%", to="%25") | replace(from="#", to="%23") | replace(from="?", to="%3F") }}/releases'''

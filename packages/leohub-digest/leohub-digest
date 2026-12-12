@@ -1,0 +1,2 @@
+#!/bin/sh
+exec mise exec node@26 -- node "$(dirname "$0")/digest.js" "$@"
