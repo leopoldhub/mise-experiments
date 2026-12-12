@@ -1,0 +1,6 @@
+name = "claude-desktop"
+version = "1.0.0"
+description = "Claude Desktop from the Microsoft Store"
+winget = "9P6K58THS811"
+winget_source = "msstore"
+winget_version = "latest"

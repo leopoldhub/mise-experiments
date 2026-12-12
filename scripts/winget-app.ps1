@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$InstallPath,
     [Parameter(Mandatory)][string]$Id,
     [Parameter(Mandatory)][string]$Version,
+    [ValidateSet('winget', 'msstore')][string]$Source = 'winget',
     [ValidateSet('user', 'machine', 'auto')][string]$Scope = 'user',
     [string]$OptionsJson = '{}'
 )
@@ -29,7 +30,7 @@ foreach ($operation in $options.PSObject.Properties) {
         if ($i -ge $tokens.Count) { throw "Missing WinGet option value for $($option.Name)" }
     }
 }
-$common = @('--id', $Id, '--exact', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
+$common = @('--id', $Id, '--exact', '--source', $Source, '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
 # The MSI's DisplayVersion can differ from its four-part release number. Its
 # registered DisplayName contains the full version (including the build).

@@ -112,7 +112,7 @@ def publish(source):
         package_id = spec['winget']
         if not isinstance(package_id, str) or not re.fullmatch(r'[A-Za-z0-9]+[A-Za-z0-9._-]*', package_id):
             raise ValueError('Expected an exact WinGet package ID')
-        if spec.keys() - {'name', 'version', 'description', 'winget', 'winget_version', 'winget_options', 'winget_scope'}:
+        if spec.keys() - {'name', 'version', 'description', 'winget', 'winget_version', 'winget_options', 'winget_scope', 'winget_source'}:
             raise ValueError('WinGet packages have no build, run, files or apply settings')
         for other, item in catalog.items():
             for release in item['releases']:
@@ -122,6 +122,10 @@ def publish(source):
                 if other != name and existing_id == package_id.lower():
                     raise ValueError('A WinGet ID and LeoHub name must have a stable one-to-one mapping')
         record['winget'] = package_id
+        if 'winget_source' in spec:
+            if spec['winget_source'] not in ('winget', 'msstore'):
+                raise ValueError('winget_source must be winget or msstore')
+            record['winget_source'] = spec['winget_source']
         if 'winget_scope' in spec:
             if spec['winget_scope'] not in ('user', 'machine', 'auto'):
                 raise ValueError('winget_scope must be user, machine or auto')
@@ -135,7 +139,7 @@ def publish(source):
             validate_winget_options(spec['winget_options'])
             record['winget_options'] = spec['winget_options']
     else:
-        if spec.keys() & {'winget_version', 'winget_options', 'winget_scope'}:
+        if spec.keys() & {'winget_version', 'winget_options', 'winget_scope', 'winget_source'}:
             raise ValueError('WinGet settings require a winget package ID')
         if any('winget' in release for release in tool['releases']):
             raise ValueError('Cannot change a WinGet tool into an archive tool')

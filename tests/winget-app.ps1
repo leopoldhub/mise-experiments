@@ -9,6 +9,7 @@ $global:testApp = $null
 $global:testFail = $null
 $global:testFloating = $false
 $global:testScope = 'user'
+$global:testSource = 'winget'
 $global:testId = 'Test.VendorApp'
 $global:testDisplayName = 'Fixture App'
 $global:testReportedVersion = $null
@@ -20,7 +21,7 @@ function winget.exe {
     $verb = $args[0]
     $global:LASTEXITCODE = 0
     if ($args[$args.IndexOf('--id') + 1] -ne $global:testId -or
-        $args[$args.IndexOf('--source') + 1] -ne 'winget' -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
+        $args[$args.IndexOf('--source') + 1] -ne $global:testSource -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
     if ($args -notcontains '--scope') { throw 'Missing WinGet scope' }
     $queryScope = $args[$args.IndexOf('--scope') + 1]
     if ($global:testElevates -and $verb -eq 'list' -and $queryScope -eq 'user') {
@@ -33,7 +34,7 @@ function winget.exe {
     if ($verb -eq 'list') {
         if (!$global:testApp) { $global:LASTEXITCODE = [int]0x8A150014; return }
         $reported = if ($global:testReportedVersion) { $global:testReportedVersion } else { $global:testApp }
-        "$global:testDisplayName  $global:testId  $reported  winget"
+        "$global:testDisplayName  $global:testId  $reported  $global:testSource"
         return
     }
     if ($verb -notin 'install', 'upgrade') { throw "Unexpected WinGet mutation: $verb" }
@@ -171,6 +172,21 @@ try {
         Expect-Failure { Sync-Svn }
         if (($global:testMutations -join ',') -ne 'install') { throw 'Ambiguous registration triggered a mutation' }
     }
+    # A Store product must be listed, installed and upgraded using its own source.
+    $global:testSource = 'msstore'
+    $global:testId = '9P6K58THS811'
+    $global:testScope = 'user'
+    $global:testDisplayName = 'Claude'
+    $global:testReportedVersion = $null
+    $global:testFloating = $true
+    $global:testApp = $null
+    $global:testMutations = @()
+    function Sync-Store { & $adapter -InstallPath $v1 -Id $global:testId -Version latest -Source msstore }
+    Sync-Store
+    $global:testUpstream = '5.0.0'
+    Sync-Store
+    Sync-Store
+    if (($global:testMutations -join ',') -ne 'install,upgrade' -or $global:testApp -ne '5.0.0') { throw 'Store update failed' }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }

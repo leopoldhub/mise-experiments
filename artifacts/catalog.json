@@ -1,4 +1,15 @@
 {
+  "claude-desktop": {
+    "description": "Claude Desktop from the Microsoft Store",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "9P6K58THS811",
+        "winget_source": "msstore",
+        "winget_version": "latest"
+      }
+    ]
+  },
   "git": {
     "description": "Git for Windows (latest WinGet release)",
     "releases": [
