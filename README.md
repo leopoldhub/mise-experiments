@@ -25,7 +25,15 @@ Every profile installs the backend from the adopted checkout and copies `worksta
 
 ## Discover, install and run optional packages
 
-For example, from a PO workstation:
+`leohub:uuid` is optional in every profile. After updating the checkout, generate a UUID for test data:
+
+```powershell
+mise ls-remote leohub:uuid
+mise use -g leohub:uuid@1.0.0
+mise exec -- leohub-uuid.cmd
+```
+
+To explore and install other tools, for example from a PO workstation:
 
 ```powershell
 mise search leohub:                 # list the catalog with descriptions

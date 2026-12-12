@@ -10,6 +10,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {
     'leohub-digest': ['digest.js', 'package.json', 'leohub-digest.cmd', 'leohub-digest'],
+    'leohub-uuid': ['leohub-uuid.ps1', 'leohub-uuid.cmd', 'leohub-uuid'],
     'leohub-verify': ['leohub-verify.ps1', 'leohub-verify.cmd', 'leohub-verify'],
 }
 

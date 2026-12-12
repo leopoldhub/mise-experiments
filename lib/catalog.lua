@@ -6,6 +6,12 @@ return {
             { version = "1.1.0", sha256 = "18a30e2be8414a055a36c853d9ac0031fe140e53f81ba3bce23541d4350de86d" },
         },
     },
+    uuid = {
+        description = "Generate a version 4 UUID for test data",
+        releases = {
+            { version = "1.0.0", sha256 = "976cbf0d6f14baa908477c6d9506c49535ae60376b8d8a033e6a27bfdd1439f7" },
+        },
+    },
     verify = {
         description = "Verify a file against an expected digest",
         releases = {
