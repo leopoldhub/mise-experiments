@@ -78,7 +78,7 @@ mise tool $tool
 mise where $tool
 ```
 
-`mise install` installs without recording a selection. `mise use -g` also saves a personal default. New optional selections normally go to `config.local.toml` unless the user's own settings choose another write target. For a tool already declared by a profile, put personal overrides in `config.local.toml` rather than editing the generated defaults fragment. Use `mise exec -- <command> <arguments>` with the executable supplied by the release.
+`mise install` installs without recording a selection. `mise use -g` also saves a personal default. New optional selections go to the standard global `config.toml` unless you have configured a different write target. Existing entries in `config.local.toml` still load and take precedence; no migration is needed. For a tool already declared by a profile, put personal overrides in `config.local.toml` rather than editing the generated defaults fragment. Use `mise exec -- <command> <arguments>` with the executable supplied by the release.
 
 ## Optional WinGet desktop apps
 

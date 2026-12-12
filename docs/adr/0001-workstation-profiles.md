@@ -20,7 +20,7 @@ How can a Windows workstation receive a centrally maintained set of default tool
 
 Install LeoHub as a defaults layer in the user’s main global mise configuration. `mise bootstrap --from` fetches the [bootstrap project](../../mise.toml) into its own checkout. Mise renders the [defaults template](../../defaults.toml.tera) into `conf.d/00-leohub-defaults.toml`, which includes the [profile](../../profiles/) selected with `-E`. Mise reads the user's `config.toml` and `config.local.toml` later, so their declarations take precedence. `--adopt` cannot layer defaults over an unrelated checkout and is not the enrollment entry point.
 
-Keep the selected profile in the managed fragment rather than changing the user's `miserc.local.toml`. New optional tool selections can live in the user's `config.local.toml`. Projects can commit their own `[tools]` requirements. Profiles set defaults and do not restrict access to the catalog.
+Keep the selected profile in the managed fragment rather than changing the user's `miserc.local.toml`. Leave the global tool write target to mise and the user: new optional selections default to `config.toml`. Projects can commit their own `[tools]` requirements. Profiles set defaults and do not restrict access to the catalog.
 
 ### Consequences
 

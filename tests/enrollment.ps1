@@ -82,7 +82,9 @@ try {
         if ((mise search leohub:uuid | Out-String) -notmatch 'Distinct side catalog') { throw 'Test catalog did not load' }
         if ((mise ls --current --json | ConvertFrom-Json).node) { throw 'Test inherited the main profile' }
         & mise use -g leohub:uuid@1.2.1
-        if ($LASTEXITCODE -or -not (Test-Path (Join-Path $env:MISE_CONFIG_DIR 'config.local.toml'))) { throw 'Optional test selection was not local' }
+        if ($LASTEXITCODE) { throw 'Global tool selection failed' }
+        $sideConfig = Join-Path $env:MISE_CONFIG_DIR 'config.toml'
+        if ([IO.File]::ReadAllText($sideConfig) -notmatch 'leohub:uuid' -or (Test-Path (Join-Path $env:MISE_CONFIG_DIR 'config.local.toml'))) { throw 'Expected the new selection in the default global config.toml' }
         Update-Enrollment
         $sideInstall = & mise where leohub:uuid
         $repo = $mainRepo
