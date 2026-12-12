@@ -172,6 +172,14 @@ try {
         Expect-Failure { Sync-Svn }
         if (($global:testMutations -join ',') -ne 'install') { throw 'Ambiguous registration triggered a mutation' }
     }
+    # Verify both ID validation and literal matching of '+' in the WinGet list output.
+    $global:testId = 'Notepad++.Notepad++'
+    $global:testApp = $null
+    $global:testReportedVersion = $null
+    $global:testFloating = $true
+    & $adapter -InstallPath $v2 -Id $global:testId -Version latest -Scope machine
+    $receipt = Get-Content -Raw -LiteralPath (Join-Path $v2 'winget.json') | ConvertFrom-Json
+    if ($receipt.id -ne $global:testId -or $receipt.installed_version -ne $global:testUpstream) { throw 'Notepad++ exact ID was not verified' }
     # A Store product must be listed, installed and upgraded using its own source.
     $global:testSource = 'msstore'
     $global:testId = '9P6K58THS811'

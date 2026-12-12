@@ -1,0 +1,6 @@
+name = "heidisql"
+version = "1.0.0"
+description = "HeidiSQL database client"
+winget = "HeidiSQL.HeidiSQL"
+winget_version = "latest"
+winget_scope = "auto"

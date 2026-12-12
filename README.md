@@ -19,6 +19,15 @@ On a fresh device, install mise first with `winget install --id jdx.mise --exact
 
 The dev profile also selects Claude Code (`claude@latest`) through mise. For every Windows enrollment, including those without a named profile, WinGet installs and updates [Claude Desktop](https://apps.microsoft.com/detail/9p6k58ths811) for the enrolled user from the `msstore` source.
 
+On Windows, the `dev` profile also installs JetBrains Toolbox, HeidiSQL, Notepad++, and WinSCP from WinGet and tracks their latest applicable versions. Notepad++ installs machine-wide and may prompt for administrator approval.
+
+ShareX and Bruno are optional. To select either for your account:
+
+```powershell
+mise use -g antenia:sharex
+mise use -g antenia:bruno
+```
+
 ### Optional: WSL and Docker Desktop
 
 Neither tool is selected by default. To enable WSL on Windows, and optionally install Docker Desktop with the WSL 2 backend, run these in order (skip the first command if WSL 2 is already set up):

@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $receipt = Join-Path $InstallPath 'winget.json'
 $options = ConvertFrom-Json -InputObject $OptionsJson
-if ($Id -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or ($Version -ne 'latest' -and $Version -notmatch '^[0-9]+(?:\.[0-9]+){1,3}$')) {
+if ($Id -notmatch '^[A-Za-z0-9][A-Za-z0-9._+-]*$' -or ($Version -ne 'latest' -and $Version -notmatch '^[0-9]+(?:\.[0-9]+){1,3}$')) {
     throw 'Invalid WinGet package ID or version'
 }
 

@@ -177,7 +177,7 @@ def publish(source, catalog, output):
     record = {'version': version}
     if 'winget' in spec:
         package_id = spec['winget']
-        if not isinstance(package_id, str) or not re.fullmatch(r'[A-Za-z0-9]+[A-Za-z0-9._-]*', package_id):
+        if not isinstance(package_id, str) or not re.fullmatch(r'[A-Za-z0-9]+[A-Za-z0-9._+-]*', package_id):
             raise ValueError('Expected an exact WinGet package ID')
         if spec.keys() - {'name', 'version', 'description', 'winget', 'winget_version', 'winget_options', 'winget_scope', 'winget_source'}:
             raise ValueError('WinGet packages have no build, run, files or apply settings')

@@ -1,0 +1,6 @@
+name = "notepad-plus-plus"
+version = "1.0.0"
+description = "Notepad++ text editor"
+winget = "Notepad++.Notepad++"
+winget_version = "latest"
+winget_scope = "machine"

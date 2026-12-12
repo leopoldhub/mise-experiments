@@ -1,0 +1,6 @@
+name = "bruno"
+version = "1.0.0"
+description = "Bruno API client"
+winget = "Bruno.Bruno"
+winget_version = "latest"
+winget_scope = "auto"

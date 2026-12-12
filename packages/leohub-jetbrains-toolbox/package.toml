@@ -1,0 +1,6 @@
+name = "jetbrains-toolbox"
+version = "1.0.0"
+description = "JetBrains Toolbox App for managing JetBrains IDEs"
+winget = "JetBrains.Toolbox"
+winget_version = "latest"
+winget_scope = "user"

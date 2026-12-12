@@ -1,4 +1,15 @@
 {
+  "bruno": {
+    "description": "Bruno API client",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "Bruno.Bruno",
+        "winget_scope": "auto",
+        "winget_version": "latest"
+      }
+    ]
+  },
   "claude-desktop": {
     "description": "Claude Desktop from the Microsoft Store",
     "releases": [
@@ -37,6 +48,17 @@
       }
     ]
   },
+  "heidisql": {
+    "description": "HeidiSQL database client",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "HeidiSQL.HeidiSQL",
+        "winget_scope": "auto",
+        "winget_version": "latest"
+      }
+    ]
+  },
   "https": {
     "description": "Configure local HTTPS, Java trust and Tomcat connectors",
     "releases": [
@@ -57,6 +79,17 @@
       }
     ]
   },
+  "jetbrains-toolbox": {
+    "description": "JetBrains Toolbox App for managing JetBrains IDEs",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "JetBrains.Toolbox",
+        "winget_scope": "user",
+        "winget_version": "latest"
+      }
+    ]
+  },
   "kill-port": {
     "description": "Find and stop local processes listening on selected TCP ports on Windows",
     "releases": [
@@ -67,6 +100,28 @@
       {
         "sha256": "a29739559e54d5ef471f4430143b2e64e64185e098aab6a01919d6e3b8a50339",
         "version": "1.0.1"
+      }
+    ]
+  },
+  "notepad-plus-plus": {
+    "description": "Notepad++ text editor",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "Notepad++.Notepad++",
+        "winget_scope": "machine",
+        "winget_version": "latest"
+      }
+    ]
+  },
+  "sharex": {
+    "description": "ShareX screen capture and sharing",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "ShareX.ShareX",
+        "winget_scope": "auto",
+        "winget_version": "latest"
       }
     ]
   },
@@ -87,6 +142,17 @@
           ]
         },
         "winget_scope": "machine"
+      }
+    ]
+  },
+  "winscp": {
+    "description": "WinSCP file transfer client",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "WinSCP.WinSCP",
+        "winget_scope": "auto",
+        "winget_version": "latest"
       }
     ]
   },

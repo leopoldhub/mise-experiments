@@ -1,0 +1,6 @@
+name = "winscp"
+version = "1.0.0"
+description = "WinSCP file transfer client"
+winget = "WinSCP.WinSCP"
+winget_version = "latest"
+winget_scope = "auto"

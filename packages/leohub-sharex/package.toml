@@ -1,0 +1,6 @@
+name = "sharex"
+version = "1.0.0"
+description = "ShareX screen capture and sharing"
+winget = "ShareX.ShareX"
+winget_version = "latest"
+winget_scope = "auto"
