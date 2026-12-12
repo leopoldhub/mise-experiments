@@ -19,7 +19,7 @@ A commit in the central repository does not update an idle Windows laptop. Fetch
 
 Use Windows Task Scheduler to run the [sync entry point](../../scripts/sync-workstation.cmd) periodically as the enrolled user. The [sync script](../../scripts/sync-workstation.ps1) uses the main global config directory containing its checkout, updates the active mise executable, then fast-forwards the company checkout and reapplies enrollment in a fresh mise process. Use WinGet to update a standard WinGet installation. Use `mise self-update --no-plugins --minimum-release-age 0s` with unattended confirmation for a standalone release. Do not force a self-update over a packager-disabled binary.
 
-Enrollment refreshes the company fragment. Bootstrap applies managed files and installs missing tools using the merged configuration. The [post-tools hook](../../defaults.toml.in) runs `mise upgrade --global --yes` so floating global requests, including personal additions, advance within their declared ranges. It then reconciles selected Windows apps and configuration packages. Do not use `--bump`: exact requests stay pinned and major-version requests stay within that major.
+Enrollment refreshes the company fragment. Bootstrap applies managed files and installs missing tools using the merged configuration. The [post-tools hook](../../defaults.toml.tera) runs `mise upgrade --global --yes` so floating global requests, including personal additions, advance within their declared ranges. It then reconciles selected Windows apps and configuration packages. Do not use `--bump`: exact requests stay pinned and major-version requests stay within that major.
 
 ### Consequences
 

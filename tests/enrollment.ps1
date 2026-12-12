@@ -11,10 +11,10 @@ $env:MISE_STATE_DIR = Join-Path $temp 'state'
 $env:MISE_CACHE_DIR = Join-Path $temp 'cache'
 $env:HOME = $homeDir
 $env:USERPROFILE = $homeDir
-$pwsh = (Get-Process -Id $PID).Path
+$checkout = Join-Path $config 'leohub'
 function Git-Checked { & git @args; if ($LASTEXITCODE) { throw 'Git failed' } }
-function Enroll([string[]]$Arguments) {
-    & $pwsh -NoProfile -File (Join-Path $repo 'scripts/enroll.ps1') -Repository $repo @Arguments
+function Enroll($profileName) {
+    & mise -E $profileName bootstrap --from $repo --from-dir $checkout --update --yes
     if ($LASTEXITCODE) { throw 'Enrollment failed' }
 }
 try {
@@ -29,9 +29,20 @@ try {
     $commit = & git -C $config rev-parse HEAD
     Push-Location $homeDir
     try {
-        Enroll @('-Profile', 'qa')
+        # The reserved fragment path may already belong to the user on first enrollment.
         $baseline = Join-Path $config 'conf.d/00-leohub-defaults.toml'
+        [IO.Directory]::CreateDirectory((Split-Path -Parent $baseline)) | Out-Null
+        $unrelated = "# Personal fragment`n"
+        [IO.File]::WriteAllText($baseline, $unrelated)
+        $refused = $false
+        try { Enroll 'qa' } catch { $refused = $true }
+        if (-not $refused -or [IO.File]::ReadAllText($baseline) -cne $unrelated) { throw 'Overwrote a personal fragment' }
+        [IO.File]::Delete($baseline)
+        Enroll 'qa'
         $first = [IO.File]::ReadAllText($baseline)
+        $refused = $false
+        try { Enroll 'missing-profile' } catch { $refused = $true }
+        if (-not $refused -or [IO.File]::ReadAllText($baseline) -cne $first) { throw 'Invalid profile changed enrollment' }
         $node = & mise exec -- node --version
         if ($LASTEXITCODE -or $node -notlike 'v22.*') { throw 'Company setting replaced the personal Node pin' }
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
@@ -40,13 +51,13 @@ try {
         Add-Content -LiteralPath (Join-Path $repo 'profiles/qa.toml') -Value '"leohub:uuid" = "1.2.1"'
         Git-Checked -C $repo add profiles/qa.toml
         Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit -qm update
-        Enroll @()
+        Enroll 'qa'
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
         if (-not $tools.'leohub:uuid'[0].installed -or $tools.node[0].requested_version -ne '22') { throw 'Sync lost the profile update or local pin' }
         $updated = [IO.File]::ReadAllText($baseline)
-        Enroll @()
-        if ($first -ceq $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
-        Enroll @('-Profile', 'po')
+        Enroll 'qa'
+        if ($first -cne $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
+        Enroll 'po'
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
         if ($tools.'leohub:verify' -or $tools.node[0].requested_version -ne '22') { throw 'Profile switch failed' }
         if ([IO.File]::ReadAllText($personal) -cne $settings -or (& git -C $config rev-parse HEAD) -ne $commit) { throw 'Personal checkout changed' }

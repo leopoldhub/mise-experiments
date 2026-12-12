@@ -4,29 +4,23 @@
 
 ## Enroll or update
 
-Install LeoHub **into the user's main global mise configuration**. Use mise 2026.12.6 or newer (`winget install --id jdx.mise --exact` on a fresh Windows workstation). In a regular PowerShell session, run the company's enrollment script with the assigned profile. For this GitHub repository:
+With mise 2026.12.6 or newer installed, run this from your home directory in a regular Windows PowerShell session. Replace `qa` with your assigned profile:
 
 ```powershell
-$repo = 'https://github.com/leopoldhub/mise-experiments.git'
-$installer = Join-Path $env:TEMP 'leohub-enroll.ps1'
-Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/leopoldhub/mise-experiments/main/scripts/enroll.ps1' -OutFile $installer
-$profileName = Read-Host 'Assigned LeoHub profile'
-& $installer -Repository $repo -Profile $profileName
+mise -E qa bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir "$HOME\.config\mise\leohub" --update --yes
 ```
 
-For an internal repository, distribute the same `scripts/enroll.ps1` through your trusted company channel and pass its Git URL. The script clones the company files under `leohub/` in the active global config directory and installs `conf.d/00-leohub-defaults.toml`. Mise loads this fragment before `config.toml` and `config.local.toml`, so existing personal tools remain active and personal pins win on conflicts. Enrollment does not rewrite either personal file, change the personal Git origin, or change the user's mise environment selection. The company profile is recorded in its own fragment. Rerun enrollment with a different `-Profile` to change it, or omit `-Profile` to refresh the existing choice. A conflicting file at LeoHub's reserved fragment path is never overwritten.
+On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
-This setup uses normal global config discovery; the single-file `MISE_GLOBAL_CONFIG_FILE` override disables fragments. The enrollment script can ask mise to install a missing Git through WinGet. A private repo needs working Git credentials.
-
-The available profiles are defined under [profiles/](profiles/). Even a profile without default tools makes the full company catalog available.
+`--from-dir` reserves a checkout for LeoHub; `-E` chooses a file under [profiles/](profiles/). The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
 
 ### Optional: test enrollment in isolation
 
-To try enrollment without changing your main configuration, set `$env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config'` in a dedicated PowerShell window before running the enrollment command. Closing that window drops the session override. The test checkout is separate from the main configuration; this isolates config selection, not the install store or files applied by bootstrap. Avoid `#` in the test path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
+To test separately, set `$env:MISE_CONFIG_DIR` in a dedicated shell and use `--from-dir "$env:MISE_CONFIG_DIR\leohub"`. Use that same checkout layout if your main config directory is customized. Closing the test shell drops the session override. Config isolation does not isolate installed tools or managed files. Avoid `#` in the checkout path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
 
 ### Keep an enrolled workstation in sync
 
-Rerun the enrollment command without `-Profile` to fast-forward the **company** checkout, refresh its defaults and run `mise bootstrap --yes`. Plain `mise bootstrap` reapplies the currently installed defaults; `--update` alone does not fetch this nested checkout. The `post-tools` hook runs `mise upgrade --global --yes` within the effective version requests, including personal pins, then reconciles selected Windows apps and configuration packages.
+Rerun the same enrollment command to fast-forward the **company** checkout and apply its defaults. Use a different `-E` value to switch profiles. Plain `mise bootstrap` reapplies the currently installed defaults; `--update` alone does not fetch this nested checkout. The `post-tools` hook runs `mise upgrade --global --yes` within the effective version requests, including personal pins, then reconciles selected Windows apps and configuration packages.
 
 - A request for `latest` follows the newest eligible release; a major-version request stays within that major. Exact pins change only when their effective declaration changes. An exact personal or project pin is not automatically converted to `latest`.
 - Publishing a package does not select it for everyone. Removing it from a profile stops selecting it through that profile; cached versions may still appear in `mise ls`. Use `mise ls --current` for active selections. Source edits reach installed tools via a **new published release**, not by replacing an existing ZIP.

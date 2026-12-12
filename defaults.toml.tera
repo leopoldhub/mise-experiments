@@ -1,0 +1,29 @@
+{%- set target = mise_config_dir ~ '/conf.d/00-leohub-defaults.toml' -%}
+{%- if target is file and not (read_file(path=target) is matching(pat="^# Managed by LeoHub enrollment[.]\r?\n")) -%}
+{{ throw(message="Refusing to overwrite an unrelated 00-leohub-defaults.toml") }}
+{%- endif -%}
+{%- set profile = mise_env | first -%}
+{%- if not profile or not (profile is matching(pat="^[a-z0-9][a-z0-9-]*$")) -%}
+{{ throw(message="Select a LeoHub profile with mise -E <profile> bootstrap --from ...") }}
+{%- endif -%}
+{%- set profile_file = [vars.leohub_checkout, "profiles", profile ~ ".toml"] | join_path -%}
+{%- if not (profile_file is file) -%}{{ throw(message="Unknown LeoHub profile: " ~ profile) }}{%- endif -%}
+# Managed by LeoHub enrollment.
+# Profile: {{ profile }}
+include = [{{ profile_file | json_encode() }}]
+
+[dotfiles]
+"~/.config/leohub/workstation.json" = { source = {{ [vars.leohub_checkout, "workstation.json"] | join_path | json_encode() }}, mode = "copy" }
+
+[plugins]
+"vfox-backend:leohub" = {{ vars.leohub_checkout | json_encode() }}
+
+[bootstrap.hooks]
+pre-tools = "mise plugins install --yes vfox-backend:leohub"
+post-tools = [
+    "mise upgrade --global --yes",
+{% if os() == "windows" %}    {{ ('powershell.exe -NoProfile -NonInteractive -File "' ~ vars.leohub_checkout ~ '/scripts/apply-selected.ps1"') | json_encode() }},
+{% endif %}]
+
+[settings.write_targets]
+tools = {{ [mise_config_dir, "config.local.toml"] | join_path | json_encode() }}
