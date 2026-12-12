@@ -1,6 +1,6 @@
 # Documentation de LeoHub
 
-## Tutoriel
+## Tutoriels
 
 - [Inscrire un poste Windows et installer un outil du catalogue](tutorials/first-workstation.md)
 
@@ -12,7 +12,7 @@
 - [Activer WSL pour Docker, libérer un port ou modifier les mots de passe enregistrés dans HeidiSQL](how-to/windows-tools.md)
 - [Construire, vérifier et publier un paquet](how-to/publish.md)
 
-## Référence
+## Références
 
 - [Catalogue, profils, commandes et paramètres Windows](reference/catalog.md)
 - [Manifestes, règles de version et contenu des archives](reference/packages.md)
