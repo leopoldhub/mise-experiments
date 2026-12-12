@@ -83,6 +83,8 @@ def publish(source):
         raise ValueError('Expected a lowercase tool name, e.g. csv-summary')
     if not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', version):
         raise ValueError('Expected a numeric major.minor.patch version')
+    if 'apply' in spec and spec['apply'] not in ('install', 'sync'):
+        raise ValueError('apply must be "install" or "sync"')
     data = build(source, spec)
     checksum = hashlib.sha256(data).hexdigest()
     archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
@@ -90,6 +92,8 @@ def publish(source):
     catalog = json.loads(index.read_text(encoding='utf-8'))
     tool = catalog.setdefault(name, {'releases': []})
     record = {'version': version, 'sha256': checksum}
+    if 'apply' in spec:
+        record['apply'] = spec['apply']
     previous = next((r for r in tool['releases'] if r['version'] == version), None)
     if (previous and previous != record) or (archive.exists() and archive.read_bytes() != data):
         raise ValueError(f'{name}@{version} already exists with different contents; bump the version')

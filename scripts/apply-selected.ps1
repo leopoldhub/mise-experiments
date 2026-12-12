@@ -1,0 +1,21 @@
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$catalog = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'artifacts/catalog.json') | ConvertFrom-Json
+$output = & mise ls --global --current --json
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$selected = ($output -join "`n") | ConvertFrom-Json
+
+foreach ($package in $catalog.PSObject.Properties) {
+    $name = $package.Name
+    $tool = $selected.PSObject.Properties["leohub:$name"]
+    if (-not $tool) { continue }
+    foreach ($entry in $tool.Value) {
+        $release = $package.Value.releases | Where-Object { $_.version -eq $entry.version }
+        if ($release.apply -ne 'sync') { continue }
+        if (@($tool.Value).Count -gt 1) { throw "Select one version of configuration package leohub:$name" }
+        if (-not $entry.installed) { throw "Configured package leohub:$name@$($entry.version) is missing" }
+        $launcher = Join-Path $entry.install_path "bin/leohub-$name.cmd"
+        & $launcher apply
+        if ($LASTEXITCODE -ne 0) { throw "leohub:$name@$($entry.version) apply failed (exit $LASTEXITCODE)" }
+    }
+}
