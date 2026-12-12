@@ -7,6 +7,9 @@ $v1 = Join-Path $temp 'tool installs/1.0.0'
 $v2 = Join-Path $temp 'tool installs/2.0.0'
 $global:testApp = $null
 $global:testFail = $null
+$global:testCacheFailures = 0
+$global:testRefreshes = 0
+$global:testRefreshCode = 0
 $global:testFloating = $false
 $global:testScope = 'user'
 $global:testSource = 'winget'
@@ -20,10 +23,21 @@ $global:testMutations = @()
 function winget.exe {
     $verb = $args[0]
     $global:LASTEXITCODE = 0
+    if ($verb -eq 'source') {
+        if (($args -join ' ') -ne 'source update --name winget --disable-interactivity') { throw 'Unexpected source operation' }
+        $global:testRefreshes++
+        $global:LASTEXITCODE = $global:testRefreshCode
+        return
+    }
     if ($args[$args.IndexOf('--id') + 1] -ne $global:testId -or
         $args[$args.IndexOf('--source') + 1] -ne $global:testSource -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
     if ($args -notcontains '--scope') { throw 'Missing WinGet scope' }
     $queryScope = $args[$args.IndexOf('--scope') + 1]
+    if ($verb -eq 'list' -and $global:testCacheFailures -gt 0) {
+        $global:testCacheFailures--
+        $global:LASTEXITCODE = [int]0x80071130
+        return 'Fast Cache data not found.'
+    }
     if ($global:testElevates -and $verb -eq 'list' -and $queryScope -eq 'user') {
         $global:LASTEXITCODE = [int]0x8A150014
         return
@@ -57,7 +71,17 @@ function Expect-Failure([scriptblock]$command) {
     throw 'Expected failure'
 }
 try {
+    $global:testCacheFailures = 2
+    Expect-Failure { Install-App $v1 '1.0.0' }
+    if ($global:testRefreshes -ne 1 -or $global:testMutations.Count -or (Test-Path $v1)) { throw 'Persistent lookup error treated as absent app' }
+    $global:testCacheFailures = 1
+    $global:testRefreshCode = 1
+    Expect-Failure { Install-App $v1 '1.0.0' }
+    if ($global:testRefreshes -ne 2 -or $global:testMutations.Count -or (Test-Path $v1)) { throw 'Ignored failed source update' }
+    $global:testRefreshCode = 0
+    $global:testCacheFailures = 1
     Install-App $v1 '1.0.0'
+    if ($global:testRefreshes -ne 3) { throw 'Expected a source update before successful install' }
     Install-App $v1 '1.0.0'
     if (($global:testMutations -join ',') -ne 'install') { throw 'Matching vendor pin tried to upgrade' }
     $global:testFail = 'upgrade'

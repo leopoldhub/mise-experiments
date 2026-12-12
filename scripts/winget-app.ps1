@@ -32,6 +32,8 @@ foreach ($operation in $options.PSObject.Properties) {
 }
 $common = @('--id', $Id, '--exact', '--source', $Source, '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
+$fastCacheMissing = [int]0x80071130
+$sourceRefreshAttempted = $false
 # The MSI's DisplayVersion can differ from its four-part release number. Its
 # registered DisplayName contains the full version (including the build).
 function Get-TortoiseSvnVersion([string]$DisplayName, [string]$QueryScope, [string]$Reported) {
@@ -56,6 +58,16 @@ function Get-TortoiseSvnVersion([string]$DisplayName, [string]$QueryScope, [stri
 
 function Get-InstalledVersion([string]$QueryScope) {
     $lines = & winget.exe list @common --scope $QueryScope
+    if ($LASTEXITCODE -eq $fastCacheMissing -and $Source -eq 'winget' -and -not $script:sourceRefreshAttempted) {
+        $script:sourceRefreshAttempted = $true
+        Write-Warning "winget list $Id returned 0x80071130. Refreshing the winget source and retrying the lookup."
+        $refresh = & winget.exe source update --name winget --disable-interactivity
+        if ($LASTEXITCODE -ne 0) { throw "winget source update failed ($LASTEXITCODE): $refresh. Original lookup: $lines" }
+        $lines = & winget.exe list @common --scope $QueryScope
+    }
+    if ($LASTEXITCODE -eq $fastCacheMissing) {
+        throw "winget list $Id failed (0x80071130): $lines. Check WinGet outside mise: winget list --id $Id --exact --source $Source --scope $QueryScope --verbose-logs"
+    }
     if ($LASTEXITCODE -eq $notFound) { return $null }
     if ($LASTEXITCODE -ne 0) { throw "winget list $Id failed ($LASTEXITCODE): $lines" }
     # Match the exact ID column, independent of display name and localized headers.
