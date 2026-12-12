@@ -45,12 +45,11 @@
 
    Résultat pour cet exemple : `Current profile: dev`.
 
-5. Tester un outil du catalogue sans le sélectionner pour le compte :
+5. Installer `kill-port` pour le compte Windows, puis lancer la commande :
 
-   ```powershell
-   mise search antenia:kill-port
-   mise ls-remote antenia:kill-port
-   mise exec antenia:kill-port@1.0.0 -- kill-port --version
+   ```bat
+   mise use -g antenia:kill-port
+   kill-port
    ```
 
-   Résultat de la dernière commande : `1.0.0`. Aucun processus n’est arrêté.
+   Appuyer sur Entrée pour afficher les ports TCP en écoute. Sélectionner un processus avec Espace, valider avec Entrée, puis confirmer son arrêt.
