@@ -36,7 +36,10 @@ variants = [{ default = true, target = {{ target | json_encode() }} }]
 "vfox-backend:leohub" = {{ vars.leohub_checkout | json_encode() }}
 
 [bootstrap.hooks]
-pre-tools = "mise plugins install --yes vfox-backend:leohub"
+pre-tools = [
+{% if os() == "windows" %}    {{ ('powershell.exe -NoProfile -NonInteractive -File "' ~ vars.leohub_checkout ~ '/scripts/apply-user-environment.ps1"') | json_encode() }},
+{% endif %}    "mise plugins install --yes vfox-backend:leohub",
+]
 post-tools = [
     "mise upgrade --global --yes",
 {% if os() == "windows" %}    {{ ('powershell.exe -NoProfile -NonInteractive -File "' ~ vars.leohub_checkout ~ '/scripts/apply-selected.ps1"') | json_encode() }},

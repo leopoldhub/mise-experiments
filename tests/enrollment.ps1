@@ -27,6 +27,10 @@ function Update-Enrollment {
 try {
     [IO.Directory]::CreateDirectory($config) | Out-Null
     Git-Checked clone --quiet --no-local $root $repo
+    # The test isolates mise's directories, but not the Windows account running it.
+    [IO.File]::WriteAllText((Join-Path $repo 'user-environment.json'), '{}')
+    Git-Checked -C $repo add user-environment.json
+    Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit --allow-empty -qm 'Isolate account settings'
     Git-Checked -C $config init --quiet
     $personal = Join-Path $config 'config.toml'
     $settings = "[tools]`nnode = '22'`n[env]`nPERSONAL_TOOL_SETTING = 'kept'`n"
