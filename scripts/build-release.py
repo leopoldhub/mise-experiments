@@ -80,25 +80,58 @@ def build(source, spec):
 
 
 def bundle_static_site(output, catalog):
+    # Keep immutable published bytes (including old pins). Add unpublished local versions.
+    hosted = json.loads((ARTIFACTS / 'catalog.json').read_text(encoding='utf-8'))
+    release_dirs = {}
+    for name, tool in catalog.items():
+        item = hosted.setdefault(name, {'description': tool['description'], 'releases': []})
+        published_versions = {release['version'] for release in item['releases']}
+        for release in tool['releases']:
+            if release['version'] not in published_versions:
+                item['description'] = tool['description']
+                item['releases'].append(release)
+                release_dirs[name, release['version']] = output
+        item['releases'].sort(key=lambda release: tuple(map(int, release['version'].split('.'))))
+
+    runtime = ['common.toml', 'defaults.toml.tera', 'metadata.lua', 'user-environment.json',
+               'scripts/apply-selected.ps1', 'scripts/apply-user-environment.ps1',
+               'scripts/sync-workstation.cmd', 'scripts/sync-workstation.ps1',
+               'scripts/winget-app.ps1', 'scripts/winget-options.json']
+    for pattern in ('profiles/*.toml', 'hooks/*.lua', 'lib/*.lua'):
+        runtime.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern)
+                       if not path.name.startswith('.') and not path.name.endswith('.local.toml'))
+    members = {member: (ROOT / member, None) for member in runtime}
+    for name, tool in hosted.items():
+        for release in tool['releases']:
+            if 'winget' in release:
+                continue
+            version = release['version']
+            filename = f'leohub-{name}-{version}.zip'
+            if not re.fullmatch(r'[a-z0-9.-]+', filename):
+                raise ValueError(f'Invalid release filename: {filename!r}')
+            directory = release_dirs.get((name, version), ARTIFACTS)
+            members['artifacts/releases/' + filename] = (directory / 'releases' / filename, release['sha256'])
+
     target = output / 'leohub-static.tar.gz'
     with TemporaryDirectory(dir=output) as temp:
         staged = Path(temp) / target.name
+        # Ship the same enrollment config, without the checkout-only tools and build task.
+        enrollment, marker, _ = (ROOT / 'mise.toml').read_text(encoding='utf-8').partition(
+            '# Contributor build configuration\n')
+        if not marker:
+            raise ValueError('Missing contributor configuration boundary in mise.toml')
+        config = Path(temp) / 'mise.toml'
+        config.write_bytes(enrollment.rstrip().encode() + b'\n')
+        members['mise.toml'] = (config, None)
+        index = Path(temp) / 'catalog.json'
+        index.write_bytes((json.dumps(hosted, indent=2, sort_keys=True) + '\n').encode())
+        members['artifacts/catalog.json'] = (index, None)
         with (staged.open('wb') as raw,
               gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as compressed,
               tarfile.open(fileobj=compressed, mode='w|') as archive):
-            members = {'catalog.json': None}
-            for name, tool in sorted(catalog.items()):
-                for release in tool['releases']:
-                    if 'winget' in release:
-                        continue
-                    filename = f"leohub-{name}-{release['version']}.zip"
-                    if not re.fullmatch(r'[a-z0-9.-]+', filename):
-                        raise ValueError(f'Invalid release filename: {filename!r}')
-                    members['releases/' + filename] = release['sha256']
-
-            for member, checksum in members.items():
-                data = (output / member).read_bytes()
-                if member != 'catalog.json' and hashlib.sha256(data).hexdigest() != checksum:
+            for member, (source, checksum) in sorted(members.items()):
+                data = source.read_bytes()
+                if checksum is not None and hashlib.sha256(data).hexdigest() != checksum:
                     raise ValueError(f'Checksum mismatch for {member}')
                 entry = tarfile.TarInfo(member)  # fixed timestamp, owner and permissions
                 entry.size = len(data)

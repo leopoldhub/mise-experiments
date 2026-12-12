@@ -9,6 +9,7 @@ source = 'defaults.toml.tera'
 mode = 'template'
 variants = [{ default = true, target = '{{ mise_config_dir }}/conf.d/00-leohub-defaults.toml' }]
 
+# Contributor build configuration
 [tools]
 python = "3.14"
 node = "26"
