@@ -30,18 +30,22 @@
    leohub list
    ```
 
+   Exemple de sortie :
+
    ```text
    Current profile: (none)
    Available profiles: dev
    ```
 
-4. Sélectionner le profil `dev`. **Si le fichier `C:\SSL\.generated` est absent, la configuration HTTPS vide `C:\SSL`.** Déplacer au préalable les fichiers à conserver.
+4. Sélectionner un profil avec `leohub join` suivi du nom affiché dans `Available profiles`. Exemple avec `dev` :
+
+   **Pour `dev` :** si `C:\SSL\.generated` est absent, la configuration HTTPS vide `C:\SSL`. Déplacer au préalable les fichiers à conserver.
 
    ```bat
    leohub join dev
    ```
 
-   Résultat attendu en fin de commande : `Current profile: dev`.
+   Résultat pour cet exemple : `Current profile: dev`.
 
 5. Tester un outil du catalogue sans le sélectionner pour le compte :
 
