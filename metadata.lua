@@ -1,5 +1,5 @@
 PLUGIN = {
-    name = "leohub",
+    name = "antenia",
     version = "0.1.0",
-    description = "LeoHub's internal workstation tools",
+    description = "Antenia workstation packages managed by LeoHub",
 }

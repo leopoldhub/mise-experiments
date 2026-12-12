@@ -228,7 +228,7 @@ def publish(source, catalog, output):
         tool['releases'].sort(key=lambda r: tuple(map(int, r['version'].split('.'))))
     if 'sha256' in record:
         archive.write_bytes(data)
-    print(f'leohub:{name}@{version}: {record}')
+    print(f'antenia:{name}@{version}: {record}')
 
 
 if __name__ == '__main__':

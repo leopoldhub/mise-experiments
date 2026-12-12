@@ -1,6 +1,6 @@
 # LeoHub tools for Windows workstations
 
-`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. Workstation profiles can select company packages and SDKs directly from mise. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
+LeoHub provides the `antenia:` mise backend for Antenia’s workstation packages. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. Workstation profiles can select company packages and SDKs directly from mise. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
 
 ## Enroll or update
 
@@ -24,8 +24,8 @@ The dev profile also selects Claude Code (`claude@latest`) through mise. For eve
 Neither tool is selected by default. To enable WSL on Windows, and optionally install Docker Desktop with the WSL 2 backend, run these in order (skip the first command if WSL 2 is already set up):
 
 ```powershell
-mise use -g leohub:wsl@1.2.0
-mise use -g leohub:docker-desktop@latest
+mise use -g antenia:wsl@1.2.0
+mise use -g antenia:docker-desktop@latest
 ```
 
 Docker Desktop uses WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package runs `wsl.exe --install --no-distribution` to enable the platform, requesting elevation for initial setup. It does not install, launch, register, unregister, or check for Ubuntu or any other distribution. An empty distribution list is valid. Existing distributions are left in place.
@@ -34,7 +34,7 @@ If Windows reports successful activation pending a restart, restart manually bef
 
 ### Development HTTPS (Windows `dev` profile)
 
-`leohub:https` runs its Python apply script with mise-managed Python 3.13 on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.
+`antenia:https` runs its Python apply script with mise-managed Python 3.13 on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.
 
 The RSA application certificate covers `localhost`, `127.0.0.1`, and `::1`. In a marked directory the CA/key are reused, the leaf is reissued when missing, invalid or within 30 days of expiry, and application stores are derived from that same key and certificate. A missing or invalid CA/key in a marked directory stops the run instead of silently changing the trust anchor. The generated `anteniacert.pass` protects both application stores. `java-trust.jks` combines the Temurin 17 distribution's `cacerts` with the development CA; the public truststore password is `changeit`.
 
@@ -110,13 +110,17 @@ The job runs in the user's session, using the global mise directory that contain
 
 The scheduled script updates the active `mise.exe` **before** launching a fresh bootstrap process. For a standard WinGet installation (per-user or machine Packages/Links path), it requests the newest `jdx.mise` available from the `winget` source. WinGet's “no applicable update” result is a success. For a standalone binary it runs `mise self-update --yes --no-plugins --minimum-release-age 0s` for the latest upstream stable release. WinGet can lag upstream; choose the standalone installer if upstream release timing matters. The script does not force-update a binary whose packager disabled self-update. Other updater errors stop the job and are retried on its next scheduled run. The user's PowerShell policy must permit the checkout's deployment scripts.
 
+### Migrate existing package selections
+
+On an already enrolled workstation, update the package keys in personal and project mise configs from the old `leohub:` prefix to `antenia:`, keeping their versions and options. For example, `"leohub:kill-port" = "1.0.1"` becomes `"antenia:kill-port" = "1.0.1"`. From your home directory run `mise bootstrap --update --yes` to refresh the managed profiles and register the renamed backend. Then run `mise install` in any project whose declarations you changed. The `kill-port` command and release filenames are unchanged.
+
 ## Discover, install and run optional packages
 
-Until the first package is published, `mise search leohub:` reports no matches. After publication the catalog is the source of tool names, descriptions and versions. From an enrolled PowerShell session:
+The catalog lists the available `antenia:` tools, descriptions and versions. From an enrolled PowerShell session:
 
 ```powershell
-mise search leohub:
-$tool = Read-Host 'Tool ID from the catalog (including leohub:)'
+mise search antenia:
+$tool = Read-Host 'Tool ID from the catalog (including antenia:)'
 mise ls-remote $tool
 mise use -g "${tool}@latest"
 mise tool $tool
@@ -128,7 +132,7 @@ mise where $tool
 To find and stop a local Windows TCP listener:
 
 ```powershell
-mise use -g leohub:kill-port@1.0.1
+mise use -g antenia:kill-port@1.0.1
 kill-port
 ```
 

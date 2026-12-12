@@ -81,15 +81,15 @@ files = ["input.txt"]
         $node = & mise exec -- node --version
         if ($LASTEXITCODE -or $node -notlike 'v22.*') { throw 'Company setting replaced the personal Node pin' }
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
-        if ($tools.'leohub:fixture') { throw 'Publishing a package selected it without a profile declaration' }
+        if ($tools.'antenia:fixture') { throw 'Publishing a package selected it without a profile declaration' }
         # Simulate the company publishing a changed profile default; sync must re-read it.
-        Add-Content -LiteralPath (Join-Path $repo 'profiles/test-profile.toml') -Value '"leohub:fixture" = "1.0.0"'
+        Add-Content -LiteralPath (Join-Path $repo 'profiles/test-profile.toml') -Value '"antenia:fixture" = "1.0.0"'
         Add-Content -LiteralPath (Join-Path $repo 'defaults.toml.tera') -Value '# New shared defaults'
         Git-Checked -C $repo add profiles/test-profile.toml defaults.toml.tera
         Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit -qm update
         Update-Enrollment
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
-        if (-not $tools.'leohub:fixture'[0].installed -or $tools.node[0].requested_version -ne '22') { throw 'Sync lost the profile update or local pin' }
+        if (-not $tools.'antenia:fixture'[0].installed -or $tools.node[0].requested_version -ne '22') { throw 'Sync lost the profile update or local pin' }
         $updated = [IO.File]::ReadAllText($baseline)
         Update-Enrollment
         if ($updated -notmatch '# New shared defaults' -or $first -ceq $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
@@ -109,28 +109,28 @@ files = ["input.txt"]
         $env:MISE_CACHE_DIR = Join-Path $env:MISE_CONFIG_DIR 'cache'
         $env:MISE_STATE_DIR = Join-Path $env:MISE_CONFIG_DIR 'state'
         Enroll
-        if ((mise search leohub:fixture | Out-String) -notmatch 'Distinct side catalog') { throw 'Test catalog did not load' }
+        if ((mise search antenia:fixture | Out-String) -notmatch 'Distinct side catalog') { throw 'Test catalog did not load' }
         if ((mise ls --current --json | ConvertFrom-Json).node) { throw 'Test inherited the main profile' }
-        & mise use -g leohub:fixture@1.0.0
+        & mise use -g antenia:fixture@1.0.0
         if ($LASTEXITCODE) { throw 'Global tool selection failed' }
         $sideConfig = Join-Path $env:MISE_CONFIG_DIR 'config.toml'
-        if ([IO.File]::ReadAllText($sideConfig) -notmatch 'leohub:fixture' -or (Test-Path (Join-Path $env:MISE_CONFIG_DIR 'config.local.toml'))) { throw 'Expected the new selection in the default global config.toml' }
+        if ([IO.File]::ReadAllText($sideConfig) -notmatch 'antenia:fixture' -or (Test-Path (Join-Path $env:MISE_CONFIG_DIR 'config.local.toml'))) { throw 'Expected the new selection in the default global config.toml' }
         Update-Enrollment
-        $sideInstall = & mise where leohub:fixture
+        $sideInstall = & mise where antenia:fixture
         $repo = $mainRepo
         $env:MISE_CONFIG_DIR = $config
         $env:MISE_DATA_DIR = Join-Path $temp 'data'
         $env:MISE_CACHE_DIR = Join-Path $temp 'cache'
         $env:MISE_STATE_DIR = Join-Path $temp 'state'
-        $mainCatalog = mise search leohub:fixture | Out-String
-        $mainInstall = & mise where leohub:fixture
+        $mainCatalog = mise search antenia:fixture | Out-String
+        $mainInstall = & mise where antenia:fixture
         if (-not $mainCatalog -or $mainCatalog -match 'Distinct side catalog' -or $mainInstall -eq $sideInstall) { throw 'Test enrollment affected the main backend or installs' }
         if ([IO.File]::ReadAllText($baseline) -cne $updated -or (Test-Path (Join-Path $config 'config.local.toml'))) { throw 'Test enrollment changed the main config' }
         Git-Checked -C $repo rm profiles/test-profile.toml
         Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit -qm retire
         Update-Enrollment
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
-        if ($tools.'leohub:fixture' -or $tools.node[0].requested_version -ne '22') { throw 'Retired profile still selected or personal pin lost' }
+        if ($tools.'antenia:fixture' -or $tools.node[0].requested_version -ne '22') { throw 'Retired profile still selected or personal pin lost' }
         if ([IO.File]::ReadAllText($personal) -cne $settings -or (& git -C $config rev-parse HEAD) -ne $commit) { throw 'Personal checkout changed' }
     } finally { Pop-Location }
     Write-Output 'Enrollment, sync, local precedence and profile switching passed.'

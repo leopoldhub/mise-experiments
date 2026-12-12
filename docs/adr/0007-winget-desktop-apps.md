@@ -7,12 +7,12 @@ date: 2026-12-12
 
 ## Context and Problem Statement
 
-Some Windows desktop applications must be installed through WinGet, but employees should discover and select them through the same `leohub:` catalog as internal tools. A desktop app may already be installed independently, may update itself, and generally has only one installation for the user. Mise can retain several recipe versions for that same app.
+Some Windows desktop applications must be installed through WinGet, but employees should discover and select them through the same `antenia:` catalog as internal tools. A desktop app may already be installed independently, may update itself, and generally has only one installation for the user. Mise can retain several recipe versions for that same app.
 
 ## Considered Options
 
 * Publish a LeoHub recipe that delegates installation and upgrades to WinGet, with manual removal.
-* Declare the app only in mise's `bootstrap.packages`; this covers profile installs but does not publish a `leohub:` tool for optional or project use.
+* Declare the app only in mise's `bootstrap.packages`; this covers profile installs but does not publish a `antenia:` tool for optional or project use.
 * Track who installed the app and delegate removal to WinGet when mise discards its receipt. A reinstall of the same version cannot reliably be distinguished from the original installation.
 
 ## Decision Outcome

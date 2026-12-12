@@ -1,2 +1,2 @@
 [tools]
-"leohub:claude-desktop" = { version = "latest", os = ["windows"] }
+"antenia:claude-desktop" = { version = "latest", os = ["windows"] }
