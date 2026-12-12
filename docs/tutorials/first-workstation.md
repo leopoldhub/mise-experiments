@@ -13,21 +13,22 @@
 2. Inscrire le poste sans profil :
 
    ```powershell
-   Set-Location $HOME
-   $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
-   mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
+   mise -C $HOME bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path (mise --no-config doctor --json | ConvertFrom-Json).dirs.config 'leohub') --update --yes
    ```
 
    L’inscription installe Claude Desktop et la commande `leohub`, puis définit les [variables du compte Windows](../reference/catalog.md#variables-du-compte-windows).
 
-3. Vérifier l’inscription :
+3. Activer les shims dans PowerShell et vérifier la commande `leohub` :
 
    ```powershell
-   mise config ls
-   mise exec -- leohub list
+   mise activate pwsh --shims | Out-String | Invoke-Expression
+   (Get-Command leohub).Source
+   leohub list
    ```
 
-   La liste des configurations contient `conf.d/00-leohub-defaults.toml`. La commande `leohub list` affiche `Current profile: (none)` et propose le profil `dev`.
+   Le chemin affiché doit se trouver dans le répertoire indiqué par `(mise --no-config doctor --json | ConvertFrom-Json).dirs.shims`. Si le shim manque, lancer `mise reshim` et vérifier à nouveau. Sans profil sélectionné, `leohub list` affiche `Current profile: (none)`.
+
+   Pour les prochaines sessions, ajouter la ligne `mise activate pwsh --shims | Out-String | Invoke-Expression` une fois au profil PowerShell (`$PROFILE`).
 
 4. Tester un outil du catalogue sans le sélectionner pour le compte :
 

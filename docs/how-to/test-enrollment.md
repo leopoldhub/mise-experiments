@@ -5,12 +5,11 @@ Des répertoires mise distincts isolent la configuration, le catalogue et les ou
 Dans une nouvelle fenêtre PowerShell, définir les répertoires avant l’inscription :
 
 ```powershell
-Set-Location $HOME
 $env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config-test'
 $env:MISE_DATA_DIR   = Join-Path $env:MISE_CONFIG_DIR 'data'
 $env:MISE_CACHE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'cache'
 $env:MISE_STATE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'state'
-mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $env:MISE_CONFIG_DIR 'leohub') --update --yes
+mise -C $HOME bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $env:MISE_CONFIG_DIR 'leohub') --update --yes
 mise config ls
 ```
 
