@@ -1,6 +1,7 @@
 """Publish one package from its package.toml. Requires Python 3.11+ and mise."""
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -9,6 +10,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -75,6 +77,34 @@ def build(source, spec):
                     if file.is_file():
                         zip_entry(archive, 'app/' + file.relative_to(app).as_posix(), file.read_bytes())
     return payload.getvalue()
+
+
+def bundle_static_site(output, catalog):
+    target = output / 'leohub-static.tar.gz'
+    with TemporaryDirectory(dir=output) as temp:
+        staged = Path(temp) / target.name
+        with (staged.open('wb') as raw,
+              gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as compressed,
+              tarfile.open(fileobj=compressed, mode='w|') as archive):
+            members = {'catalog.json': None}
+            for name, tool in sorted(catalog.items()):
+                for release in tool['releases']:
+                    if 'winget' in release:
+                        continue
+                    filename = f"leohub-{name}-{release['version']}.zip"
+                    if not re.fullmatch(r'[a-z0-9.-]+', filename):
+                        raise ValueError(f'Invalid release filename: {filename!r}')
+                    members['releases/' + filename] = release['sha256']
+
+            for member, checksum in members.items():
+                data = (output / member).read_bytes()
+                if member != 'catalog.json' and hashlib.sha256(data).hexdigest() != checksum:
+                    raise ValueError(f'Checksum mismatch for {member}')
+                entry = tarfile.TarInfo(member)  # fixed timestamp, owner and permissions
+                entry.size = len(data)
+                archive.addfile(entry, io.BytesIO(data))
+        staged.replace(target)
+    print(f'Static hosting archive: {target}')
 
 
 def validate_winget_options(options):
@@ -188,3 +218,5 @@ if __name__ == '__main__':
         for manifest in sorted((ROOT / 'packages').glob('*/package.toml')):
             publish(manifest.parent, catalog, output)
     index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    if args.local:
+        bundle_static_site(output, catalog)

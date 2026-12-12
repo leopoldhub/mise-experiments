@@ -185,6 +185,8 @@ mise run build
 
 This installs the project’s Python and Node.js build tools and builds every current package into `dist/` (catalog and release ZIPs). To build just one package, run `mise run build packages/leohub-kill-port`. Node dependencies are installed from the package lockfile in a temporary build directory. Building does not enroll the machine or install the catalog packages.
 
+The build also creates `dist/leohub-static.tar.gz`. Extract it at the document root of a static host to serve `catalog.json` and the `releases/*.zip` files listed in that catalog. WinGet recipes need only their catalog entries. A single-package build bundles the resulting local catalog, which may include earlier builds in `dist/`; run `mise run build` for the full current catalog. The installed mise backend still reads from Git.
+
 ## Publish a company package
 
 1. Update its sources and choose a new release version in `package.toml`. The publisher reads the name and version there, independently of npm metadata. After changing dependencies, update the lockfile with npm. Node packages need no npm publication.
