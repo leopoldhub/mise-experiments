@@ -9,6 +9,7 @@ $global:testApp = $null
 $global:testFail = $null
 $global:testFloating = $false
 $global:testScope = 'user'
+$global:testElevates = $false
 $global:testUpstream = '2.0.0'
 $global:lastArgs = @()
 $global:testMutations = @()
@@ -17,7 +18,14 @@ function winget.exe {
     $global:LASTEXITCODE = 0
     if ($args[$args.IndexOf('--id') + 1] -ne 'Test.VendorApp' -or
         $args[$args.IndexOf('--source') + 1] -ne 'winget' -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
-    if ($args -notcontains '--scope' -or $args[$args.IndexOf('--scope') + 1] -ne $global:testScope) { throw 'Incorrect WinGet scope' }
+    if ($args -notcontains '--scope') { throw 'Missing WinGet scope' }
+    $queryScope = $args[$args.IndexOf('--scope') + 1]
+    if ($global:testElevates -and $verb -eq 'list' -and $queryScope -eq 'user') {
+        $global:LASTEXITCODE = [int]0x8A150014
+        return
+    }
+    $expectedScope = if ($global:testElevates -and $verb -eq 'install') { 'user' } else { $global:testScope }
+    if ($queryScope -ne $expectedScope) { throw "Unexpected scope for ${verb}: $queryScope" }
     if ($global:testFail -eq $verb) { $global:LASTEXITCODE = 1; return }
     if ($verb -eq 'list') {
         if (!$global:testApp) { $global:LASTEXITCODE = [int]0x8A150014; return }
@@ -108,6 +116,18 @@ try {
     $before = $global:testMutations.Count
     & $adapter -InstallPath $v2 -Id Test.VendorApp -Version '1.0.0' -Scope machine -OptionsJson $options
     if ($global:testMutations.Count -ne $before) { throw 'Machine-scope install attempted a downgrade' }
+    # Simulate an installer that accepts --scope user but registers in machine scope.
+    $global:testElevates = $true
+    $global:testFloating = $true
+    $global:testApp = $null
+    $global:testMutations = @()
+    & $adapter -InstallPath $v1 -Id Test.VendorApp -Version latest -Scope auto
+    $receipt = Get-Content -Raw -LiteralPath (Join-Path $v1 'winget.json') | ConvertFrom-Json
+    if ($receipt.scope -ne 'machine' -or $receipt.installed_version -ne $global:testUpstream) { throw 'Elevated install not verified' }
+    $global:testUpstream = '4.0.0'
+    & $adapter -InstallPath $v1 -Id Test.VendorApp -Version latest -Scope auto
+    & $adapter -InstallPath $v1 -Id Test.VendorApp -Version latest -Scope auto
+    if ($global:testApp -ne '4.0.0' -or ($global:testMutations -join ',') -ne 'install,upgrade') { throw 'Machine registration not reused' }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }

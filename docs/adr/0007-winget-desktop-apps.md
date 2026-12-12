@@ -33,7 +33,7 @@ Authors can supply allowlisted `install` and `upgrade` argument arrays. The [ada
 ### Consequences
 
 * A numeric vendor pin specifies the version to install or upgrade to, not a reason to downgrade a newer installation. Different project selections cannot switch the installed desktop app when the user changes directories.
-* User scope is the default. A recipe can explicitly declare `winget_scope = "machine"` for an all-users installer, which may require administrator approval. Both installation and sync query the same scope. The [per-operation options schema](../../scripts/winget-options.json) does not allow an argument to override that declaration.
+* User scope is the default. A recipe can explicitly declare `winget_scope = "machine"` for an all-users installer, which may require administrator approval. A recipe for an installer that chooses its own scope can opt into `"auto"`: prefer an existing user installation, otherwise use an existing machine installation, or request user scope for a new install. Verify the resulting registration and upgrade it in the detected scope. The [per-operation options schema](../../scripts/winget-options.json) does not allow an argument to override that declaration.
 
 ### Confirmation
 

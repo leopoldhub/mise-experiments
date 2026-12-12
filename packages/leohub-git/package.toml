@@ -1,5 +1,6 @@
 name = "git"
-version = "1.0.0"
-description = "Git for Windows (current user, latest WinGet release)"
+version = "1.0.1"
+description = "Git for Windows (latest WinGet release)"
 winget = "Git.Git"
 winget_version = "latest"
+winget_scope = "auto"

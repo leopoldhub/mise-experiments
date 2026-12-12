@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][string]$InstallPath,
     [Parameter(Mandatory)][string]$Id,
     [Parameter(Mandatory)][string]$Version,
-    [ValidateSet('user', 'machine')][string]$Scope = 'user',
+    [ValidateSet('user', 'machine', 'auto')][string]$Scope = 'user',
     [string]$OptionsJson = '{}'
 )
 $ErrorActionPreference = 'Stop'
@@ -29,10 +29,10 @@ foreach ($operation in $options.PSObject.Properties) {
         if ($i -ge $tokens.Count) { throw "Missing WinGet option value for $($option.Name)" }
     }
 }
-$common = @('--id', $Id, '--exact', '--source', 'winget', '--scope', $Scope, '--accept-source-agreements', '--disable-interactivity')
+$common = @('--id', $Id, '--exact', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
-function Get-InstalledVersion {
-    $lines = & winget.exe list @common
+function Get-InstalledVersion([string]$QueryScope) {
+    $lines = & winget.exe list @common --scope $QueryScope
     if ($LASTEXITCODE -eq $notFound) { return $null }
     if ($LASTEXITCODE -ne 0) { throw "winget list $Id failed ($LASTEXITCODE): $lines" }
     # Match the exact ID column, independent of display name and localized headers.
@@ -42,6 +42,14 @@ function Get-InstalledVersion {
     })
     if ($versions.Count -ne 1) { throw "Cannot identify one installed version of $Id; leaving it alone" }
     return $versions[0]
+}
+
+function Find-Installation {
+    $scopes = if ($Scope -eq 'auto') { 'user', 'machine' } else { $Scope }
+    foreach ($candidate in $scopes) {
+        $found = Get-InstalledVersion $candidate
+        if ($found) { return [pscustomobject]@{Version=$found; Scope=$candidate} }
+    }
 }
 
 function Compare-AppVersion([string]$Actual, [string]$Expected) {
@@ -69,24 +77,26 @@ try {
     # Forget any marker left by the former ownership policy. No new marker is written.
     $legacy = Join-Path $env:LOCALAPPDATA "LeoHub/winget/$Id.owner"
     if (Test-Path -LiteralPath $legacy) { Remove-Item -LiteralPath $legacy }
-    $installed = Get-InstalledVersion
+    $installation = Find-Installation
+    $installed = if ($installation) { $installation.Version }
     $floating = $Version -eq 'latest'
-    $actual = $installed
     if (-not $installed -or $floating -or (Compare-AppVersion $installed $Version) -lt 0) {
         $operation = if ($installed) { 'upgrade' } else { 'install' }
         $extra = @()
         if ($options.$operation) { $extra = $options.$operation }
         $pin = @()
         if (-not $floating) { $pin = @('--version', $Version) }
-        & winget.exe $operation @common @pin --silent --accept-package-agreements @extra | Out-Host
+        $installScope = if ($installation) { $installation.Scope } elseif ($Scope -eq 'auto') { 'user' } else { $Scope }
+        & winget.exe $operation @common --scope $installScope @pin --silent --accept-package-agreements @extra | Out-Host
         $code = $LASTEXITCODE
         $upToDate = $floating -and $operation -eq 'upgrade' -and $code -eq [int]0x8A15002B
         if ($code -ne 0 -and -not $upToDate) { throw "winget $operation $Id failed ($code)" }
-        $actual = Get-InstalledVersion
-        if (-not $actual -or (-not $floating -and (Compare-AppVersion $actual $Version) -lt 0)) { throw "$Id $Version not found after $operation" }
+        $installation = Find-Installation
+        if (-not $installation) { throw "WinGet could not verify $Id after $operation (scope policy: $Scope). Check: winget list --id $Id --exact" }
+        if (-not $floating -and (Compare-AppVersion $installation.Version $Version) -lt 0) { throw "$Id $Version not found after $operation" }
     }
     [IO.Directory]::CreateDirectory($InstallPath) | Out-Null
-    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version; installed_version=$actual; scope=$Scope} | ConvertTo-Json -Depth 4 -Compress))
+    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version; installed_version=$installation.Version; scope=$installation.Scope} | ConvertTo-Json -Depth 4 -Compress))
 } finally {
     if ($held) { $lock.ReleaseMutex() }
     $lock.Dispose()

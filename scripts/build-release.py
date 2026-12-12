@@ -123,8 +123,8 @@ def publish(source):
                     raise ValueError('A WinGet ID and LeoHub name must have a stable one-to-one mapping')
         record['winget'] = package_id
         if 'winget_scope' in spec:
-            if spec['winget_scope'] not in ('user', 'machine'):
-                raise ValueError('winget_scope must be user or machine')
+            if spec['winget_scope'] not in ('user', 'machine', 'auto'):
+                raise ValueError('winget_scope must be user, machine or auto')
             record['winget_scope'] = spec['winget_scope']
         if 'winget_version' in spec:
             target = spec['winget_version']
