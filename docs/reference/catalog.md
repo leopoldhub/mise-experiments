@@ -1,6 +1,6 @@
 # Catalogue et paramètres des postes Windows
 
-Le [catalogue publié](../../artifacts/catalog.json) indique les versions disponibles. Depuis la réinitialisation, chaque paquet `antenia:` possède une seule version LeoHub : **`1.0.0`**. La version d’une application Windows peut différer de celle de sa recette.
+Le [catalogue](../../artifacts/catalog.json) indique la version de chaque paquet `antenia:`. Pour une recette WinGet, ce numéro peut différer de la version de l’application Windows.
 
 | Identifiant | Sélection | Commande, identifiant fournisseur ou effet |
 | --- | --- | --- |

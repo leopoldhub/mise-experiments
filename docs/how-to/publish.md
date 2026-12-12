@@ -20,7 +20,7 @@ Vous trouverez le catalogue local, les ZIP et `leohub-static.tar.gz` dans `dist/
    mise exec -- python scripts/build-release.py packages/leohub-kill-port
    ```
 
-4. Vérifiez les différences et incluez les sources, `artifacts/catalog.json` et le ZIP éventuel dans le même commit. Conservez les versions déjà publiées pour les projets qui les ont fixées. La réinitialisation à `1.0.0` était exceptionnelle ; le script refuse de remplacer une archive par un contenu différent sous le même numéro.
+4. Vérifiez les différences et incluez les sources, `artifacts/catalog.json` et le ZIP éventuel dans le même commit. Conservez les versions déjà publiées pour les projets qui les ont fixées. Le script refuse de remplacer une archive par un contenu différent sous le même numéro.
 5. Poussez le commit. Les utilisateurs peuvent synchroniser leur poste et retrouver le paquet avec `mise search antenia:`. Pour en faire un outil par défaut, modifiez aussi le profil voulu ; une publication seule laisse le paquet facultatif.
 
 ## Préparer une archive pour un hébergement statique

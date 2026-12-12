@@ -9,7 +9,7 @@ mise exec -- leohub list
 mise ls --current
 ```
 
-Le fragment d’inscription contient le dépôt, son chemin local et le profil. S’il date d’avant l’ajout de `[bootstrap.repos]`, reprenez une fois la [commande d’inscription](../tutorials/first-workstation.md) avec le profil voulu. Si le profil a été supprimé, le poste revient aux outils communs. Corrigez les versions retirées dans vos sélections personnelles si elles bloquent l’installation. Pour la réinitialisation du catalogue, suivez d’abord le [guide de migration vers la version 1.0.0](catalog-reset.md).
+Mise retrouve le dépôt et le profil dans le fragment d’inscription. Si le profil n’existe plus, le poste revient aux outils communs.
 
 ## Planifier une mise à jour toutes les heures
 

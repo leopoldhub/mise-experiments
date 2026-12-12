@@ -8,6 +8,6 @@ Les choix personnels persistent pour une raison voisine. Lors de l’inscription
 
 La version LeoHub désigne ce que fournit le paquet. Pour kill-port, elle identifie un ZIP que mise vérifie et extrait. Pour TortoiseSVN, elle identifie les instructions données à WinGet : mise peut afficher `1.0.0` pendant que Windows affiche `1.14.9`. Cette séparation permet à Antenia de changer une règle d’installation sans attendre une nouvelle version du logiciel tiers.
 
-Grâce à Git, deux postes au même commit disposent du même catalogue, du même module mise et des mêmes empreintes de fichiers. C’est le poste qui récupère les modifications lors d’une synchronisation ; le dépôt distant ne pousse rien sur un poste inactif. Une copie déjà installée peut donc rester en cache après une mise à jour du dépôt. Voilà pourquoi une modification du contenu exige normalement un nouveau numéro de version, et pourquoi la [réinitialisation du catalogue](../how-to/catalog-reset.md) demande une migration particulière.
+Mise peut réutiliser un paquet déjà installé. Pour qu’un poste récupère une archive modifiée, son auteur doit lui attribuer un nouveau numéro de version.
 
 Les [décisions d’architecture](../adr/README.md) détaillent les autres solutions envisagées et les compromis retenus.

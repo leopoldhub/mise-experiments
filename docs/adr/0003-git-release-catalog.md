@@ -19,7 +19,7 @@ Un projet qui fixe une version doit pouvoir l’installer après la parution de 
 
 Les [sources](../../packages/) servent à construire les paquets. Le [script de publication](../../scripts/build-release.py) écrit les [ZIP](../../artifacts/releases/) et enregistre leur empreinte SHA-256 dans le [catalogue](../../artifacts/catalog.json). Le module mise vérifie l’empreinte avant extraction. Pour publier une modification, l’auteur donne un nouveau numéro à la version et inclut sources, archive et catalogue dans le même commit.
 
-Le dépôt suffit à distribuer les paquets internes. Les SDK et les [applications WinGet](0007-winget-desktop-apps.md) conservent leurs sources d’installation. La [réinitialisation à 1.0.0](../how-to/catalog-reset.md) constitue une exception à la conservation des versions précédentes ; elle ne change pas la règle de publication.
+Le dépôt suffit à distribuer les paquets internes. Les SDK et les [applications WinGet](0007-winget-desktop-apps.md) conservent leurs sources d’installation.
 
 ## Conséquences
 
