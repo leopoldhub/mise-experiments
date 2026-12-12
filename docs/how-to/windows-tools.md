@@ -13,10 +13,10 @@
 
 ```powershell
 mise use -g antenia:kill-port
-mise exec -- kill-port --interactive
+kill-port --interactive
 ```
 
-Appuyer sur Entrée pour afficher les processus en écoute. Vérifier le nom, le PID et l’adresse du processus avant de confirmer son arrêt. Pour des ports connus : `mise exec -- kill-port 3000 8080`. L’option `--yes` supprime la confirmation uniquement en mode non interactif avec des ports explicites.
+Appuyer sur Entrée pour afficher les processus en écoute. Vérifier le nom, le PID et l’adresse du processus avant de confirmer son arrêt. Pour des ports connus : `kill-port 3000 8080`. L’option `--yes` supprime la confirmation uniquement en mode non interactif avec des ports explicites.
 
 ## Modifier les mots de passe enregistrés dans HeidiSQL
 
@@ -24,8 +24,8 @@ Fermer HeidiSQL pour éviter qu’il écrase les modifications à sa fermeture. 
 
 ```powershell
 mise use -g antenia:replace-password-heidi
-mise exec -- replace-password-heidi --user someuser --dry-run
-mise exec -- replace-password-heidi --user someuser
+replace-password-heidi --user someuser --dry-run
+replace-password-heidi --user someuser
 ```
 
 Saisir le nouveau mot de passe à l’invite masquée. Vérifier les sessions dans l’aperçu `--dry-run`, puis confirmer la mise à jour lors de la seconde exécution. La commande modifie la valeur `Password` des sessions sous `HKCU:\Software\HeidiSQL\Servers` dont le champ `User` correspond, sans distinction de casse. Le mot de passe sur le serveur de base de données reste inchangé.

@@ -7,14 +7,14 @@
 **La configuration HTTPS du profil `dev` vide `C:\SSL` si `C:\SSL\.generated` est absent.** Déplacer au préalable les fichiers à conserver. Certaines installations du [profil](../reference/catalog.md) demandent des droits administrateur.
 
 ```powershell
-mise exec -- leohub list
-mise exec -- leohub join dev
-mise exec -- leohub list
+leohub list
+leohub join dev
+leohub list
 ```
 
 Résultat attendu : `Current profile: dev`. Si un profil manque, [synchroniser le poste](sync.md). Pour rejoindre `dev` dès l’inscription, ajouter `-E dev` avant `bootstrap` dans la [commande d’inscription](../tutorials/first-workstation.md).
 
-Pour revenir aux outils communs : `mise exec -- leohub leave`. Les sélections personnelles et celles des projets restent actives. Les applications installées et les réglages Windows restent en place.
+Pour revenir aux outils communs : `leohub leave`. Les sélections personnelles et celles des projets restent actives. Les applications installées et les réglages Windows restent en place.
 
 ## Installer un outil facultatif
 
@@ -39,7 +39,7 @@ Depuis le répertoire du projet :
 mise use --pin antenia:kill-port@1.0.0
 ```
 
-Inclure `mise.toml` dans le commit, ainsi que le fichier de verrouillage si le projet en suit un. Sur un autre poste inscrit, lancer `mise install` dans ce projet, puis `mise exec -- kill-port --version`. Le profil `dev` n’est pas requis.
+Inclure `mise.toml` dans le commit, ainsi que le fichier de verrouillage si le projet en suit un. Sur un autre poste inscrit, lancer `mise install` dans ce projet, puis `kill-port --version`. Le profil `dev` n’est pas requis.
 
 ## Vérifier les shims si `leohub` est introuvable
 
