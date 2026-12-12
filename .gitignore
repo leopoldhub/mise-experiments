@@ -2,3 +2,6 @@
 /miserc.local.toml
 /config.local.toml
 node_modules/
+
+.idea/
+*.iml
