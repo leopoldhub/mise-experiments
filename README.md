@@ -1,15 +1,17 @@
 # LeoHub tools for Windows workstations
 
-`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. The catalog starts empty, with no assigned tools, profiles or managed application settings. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
+`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. The internal package catalog is empty; workstation profiles can also select SDKs directly from mise. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
 
 ## Enroll or update
 
-With mise 2026.12.6 or newer installed, run this from your home directory in a regular Windows PowerShell session:
+With mise 2026.12.6 or newer installed, enroll in the [dev profile](profiles/dev.toml) from your home directory in a regular Windows PowerShell session:
 
 ```powershell
 $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
-mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
+mise -E dev bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
 ```
+
+The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26 and Maven 3.10. Java 8 is first on the profile’s PATH by default. To run with a different JDK, use e.g. `mise exec java@temurin-17 -- java -version`. Omit `-E dev` for enrollment without profile tools.
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
