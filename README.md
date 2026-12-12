@@ -4,7 +4,7 @@ This repo is a global mise configuration for a company workstation. **Mise insta
 
 | Role | Active tools |
 | --- | --- |
-| `po` | None; only the shared workstation settings |
+| `po` | No tools by default; bootstrap copies the sample digest algorithm setting |
 | `developer` | `node@26`, `http:leohub-digest@1.1.0` (A) |
 | `qa` | Developer tools plus `http:leohub-verify@1.1.0` (B) |
 
@@ -31,6 +31,20 @@ mise ls --current
 ```
 
 Keep this variable set for the verification and update commands below. The QA tools and your personal tools share mise's install store, but their configurations are not merged. Close this PowerShell window to return to your usual config. To resume QA testing in a new window, set the same variable again; the checkout and saved role are already there. A scheduled update for this isolated setup must set the same variable before running mise.
+
+## Add an internal package outside your role
+
+Roles are defaults. From the enrolled user's home directory, select the role **and** the optional command by name. For example, a PO can add the verifier without switching to QA:
+
+```powershell
+mise -E po,leohub-verify bootstrap --update --save-env --yes
+mise ls --current
+mise where http:leohub-verify
+```
+
+The `leohub-verify` selection in `miserc.toml` loads both `digest` and `verify`, so the user gets B, A and Node 26. To add only A, use `po,leohub-digest`. For a developer who wants B, use `developer,leohub-verify`. Keep `MISE_CONFIG_DIR` set if using the isolated setup above.
+
+`-E` replaces the selected list; include your role and any previous extras you want to keep. `--save-env` writes the list to the ignored `miserc.local.toml` on this machine. Later `mise bootstrap --update --yes` retains those choices and follows the centrally declared package versions. To return to PO defaults, run `mise -E po bootstrap --save-env --yes`; this deactivates the tools without uninstalling cached versions.
 
 ## Verify the QA installation
 
