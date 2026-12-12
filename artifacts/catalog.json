@@ -29,6 +29,15 @@
       }
     ]
   },
+  "powertoys": {
+    "description": "Microsoft PowerToys desktop utilities (WinGet, current user)",
+    "releases": [
+      {
+        "version": "0.102.3290",
+        "winget": "Microsoft.PowerToys"
+      }
+    ]
+  },
   "uuid": {
     "description": "Generate a version 4 UUID for test data",
     "releases": [

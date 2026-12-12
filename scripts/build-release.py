@@ -81,29 +81,50 @@ def publish(source):
     version = spec['version']
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
         raise ValueError('Expected a lowercase tool name, e.g. csv-summary')
-    if not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', version):
-        raise ValueError('Expected a numeric major.minor.patch version')
+    version_format = r'\d+(?:\.\d+){1,3}' if 'winget' in spec else r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'
+    if not re.fullmatch(version_format, version, re.ASCII):
+        raise ValueError('Expected a dotted numeric release version')
     if 'apply' in spec and spec['apply'] not in ('install', 'sync'):
         raise ValueError('apply must be "install" or "sync"')
-    data = build(source, spec)
-    checksum = hashlib.sha256(data).hexdigest()
-    archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
     index = ARTIFACTS / 'catalog.json'
     catalog = json.loads(index.read_text(encoding='utf-8'))
     tool = catalog.setdefault(name, {'releases': []})
-    record = {'version': version, 'sha256': checksum}
-    if 'apply' in spec:
-        record['apply'] = spec['apply']
+    record = {'version': version}
+    if 'winget' in spec:
+        package_id = spec['winget']
+        if not isinstance(package_id, str) or not re.fullmatch(r'[A-Za-z0-9]+[A-Za-z0-9._-]*', package_id):
+            raise ValueError('Expected an exact WinGet package ID')
+        if spec.keys() - {'name', 'version', 'description', 'winget'}:
+            raise ValueError('WinGet packages have no build, run, files or apply settings')
+        for other, item in catalog.items():
+            for release in item['releases']:
+                existing_id = release.get('winget', '').lower()
+                if other == name and existing_id != package_id.lower():
+                    raise ValueError(f'Cannot change the provider or WinGet ID of {name}')
+                if other != name and existing_id == package_id.lower():
+                    raise ValueError('A WinGet ID and LeoHub name must have a stable one-to-one mapping')
+        record['winget'] = package_id
+    else:
+        if any('winget' in release for release in tool['releases']):
+            raise ValueError('Cannot change a WinGet tool into an archive tool')
+        data = build(source, spec)
+        archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
+        if archive.exists() and archive.read_bytes() != data:
+            raise ValueError(f'{archive.name} already exists with different contents; bump the version')
+        record['sha256'] = hashlib.sha256(data).hexdigest()
+        if 'apply' in spec:
+            record['apply'] = spec['apply']
     previous = next((r for r in tool['releases'] if r['version'] == version), None)
-    if (previous and previous != record) or (archive.exists() and archive.read_bytes() != data):
+    if previous and previous != record:
         raise ValueError(f'{name}@{version} already exists with different contents; bump the version')
     tool['description'] = spec['description']
     if not previous:
         tool['releases'].append(record)
         tool['releases'].sort(key=lambda r: tuple(map(int, r['version'].split('.'))))
-    archive.write_bytes(data)
+    if 'sha256' in record:
+        archive.write_bytes(data)
     index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    print(f'{archive.name}: sha256:{checksum}')
+    print(f'leohub:{name}@{version}: {record}')
 
 
 if __name__ == '__main__':

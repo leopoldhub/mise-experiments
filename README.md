@@ -90,6 +90,30 @@ mise exec -- leohub-verify.cmd $file $expected   # Verified ... (sha256)
 
 The **tool identifier** is `leohub:verify`; its **Windows executable** is `leohub-verify.cmd`. The verifier runs `mise exec leohub:digest@1.2.1` and the digest launcher runs `mise exec node@26`. With mise's default exec auto-install setting, a PO selecting only the verifier gets its runtimes on first use; neither dependency is added to the user's global selections. QA explicitly selects all three so bootstrap installs them up front. If auto-install is disabled, install the runtime dependencies first with `mise install leohub:digest@1.2.1 node@26`. Node comes from mise's Node backend (`MISE_NODE_MIRROR_URL` can point at an internal mirror).
 
+## Optional WinGet desktop apps
+
+`leohub:powertoys` appears in the same mise catalog as the internal CLIs. After `mise bootstrap --update --yes`, use these commands from the enrolled PowerShell session:
+
+```powershell
+mise search leohub:powertoys
+mise ls-remote leohub:powertoys
+mise use -g leohub:powertoys@latest
+winget list --id Microsoft.PowerToys --exact
+```
+
+This selects the newest **catalog-approved** release (currently `0.102.3290`). WinGet installs the vendor app for the current user from the `winget` source; launch it from Start. `mise where` points to a LeoHub receipt, not the application files. The scheduled workstation sync rechecks selected apps and repairs a missing installation. WinGet must be available on PATH; a vendor installer can still require UAC.
+
+To remove a personal selection and prune it when no other tracked config needs it:
+
+```powershell
+$configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config\mise' }
+mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
+```
+
+For an install made with `mise install` only, use `mise uninstall leohub:powertoys@0.102.3290`. Uninstall alone does not remove a profile or project declaration, so the next install can bring it back. The adapter delegates removal to WinGet only for the LeoHub-owned installation matching that receipt and version. Pruning a superseded receipt leaves the current app alone. A matching installation that already existed is recorded but not taken over; a conflicting external version is reported rather than silently replaced. If an external updater changed the version, uninstall leaves that copy in place.
+
+A WinGet app is a single Windows installation, not an SDK with side-by-side versions. Select one version across your profiles/projects; switching directories doesn't switch the desktop app. The adapter doesn't force a downgrade. Set `winget = "Publisher.AppId"` in a `package.toml` along with the name, approved WinGet version and description (see `packages/leohub-powertoys/package.toml`). Run the normal publisher; it records the mapping without a ZIP. Keep that ID stable across releases. This adapter is for packages with a **user-scope installer**; it does not install or remove machine-wide software.
+
 ## Require a package in a project
 
 In the project directory, `mise use --pin leohub:verify@1.3.1` records the release for the project rather than the user. Equivalently, commit this `mise.toml`:

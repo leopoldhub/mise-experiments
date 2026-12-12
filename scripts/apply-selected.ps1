@@ -11,6 +11,11 @@ foreach ($package in $catalog.PSObject.Properties) {
     if (-not $tool) { continue }
     foreach ($entry in $tool.Value) {
         $release = $package.Value.releases | Where-Object { $_.version -eq $entry.version }
+        if ($release.winget) {
+            if (@($tool.Value).Count -gt 1) { throw "Select one version of WinGet package leohub:$name" }
+            & (Join-Path $PSScriptRoot 'winget-app.ps1') Install -Id $release.winget -Version $release.version -InstallPath $entry.install_path
+            continue
+        }
         if ($release.apply -ne 'sync') { continue }
         if (@($tool.Value).Count -gt 1) { throw "Select one version of configuration package leohub:$name" }
         if (-not $entry.installed) { throw "Configured package leohub:$name@$($entry.version) is missing" }

@@ -3,6 +3,10 @@ function PLUGIN:BackendInstall(ctx)
     if not tool then error("Unknown LeoHub tool: " .. ctx.tool) end
     for _, release in ipairs(tool.releases) do
         if release.version == ctx.version then
+            if release.winget then
+                require("winget").run("Install", ctx.install_path, release.winget, release.version)
+                return {}
+            end
             local name = "leohub-" .. ctx.tool .. "-" .. release.version .. ".zip"
             local archive = require("file").join_path(RUNTIME.pluginDirPath, "artifacts", "releases", name)
             require("checksum").verify(archive, "sha256:" .. release.sha256)
