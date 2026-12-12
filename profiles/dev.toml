@@ -7,4 +7,4 @@ mkcert = "latest"
 # Follow the latest LeoHub recipe; WinGet resolves the Git version.
 "leohub:git" = { version = "latest", os = ["windows"] }
 "leohub:tortoisesvn" = { version = "1.14.9.29743", os = ["windows"] }
-"leohub:https" = { version = "1.0.1", os = ["windows"], depends = ["java", "mkcert", "tomcat"] }
+"leohub:https" = { version = "1.0.2", os = ["windows"], depends = ["java", "mkcert", "tomcat"] }

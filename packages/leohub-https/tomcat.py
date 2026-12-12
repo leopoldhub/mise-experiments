@@ -76,8 +76,10 @@ def update_connectors(path):
     try:
         temp_path.write_bytes(doc.toxml(encoding=doc.encoding or 'UTF-8'))
         if os.name == 'nt':
-            from windows_api import replace_file
-            replace_file(path, temp_path)
+            from windows import powershell
+            # File.Replace retains the destination ACL as well as replacing atomically.
+            powershell('[IO.File]::Replace($env:LEOHUB_TEMP, $env:LEOHUB_SERVER_XML, [NullString]::Value)',
+                       LEOHUB_TEMP=str(temp_path), LEOHUB_SERVER_XML=str(path))
         else:
             temp_path.replace(path)
         print(f'Updated {path}')

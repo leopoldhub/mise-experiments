@@ -24,18 +24,17 @@ def merge_java_options(old):
 
 def update_java_environment():
     import winreg
-    from windows_api import notify_environment_change
-    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, 'Environment', 0,
-                            winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
-        try:
-            old, kind = winreg.QueryValueEx(key, 'JAVA_TOOL_OPTIONS')
-        except FileNotFoundError:
-            old, kind = '', winreg.REG_SZ
-        new = merge_java_options(old)
-        if new == old:
-            return
-        winreg.SetValueEx(key, 'JAVA_TOOL_OPTIONS', 0, kind, new)
-    notify_environment_change()
+    from windows import powershell
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as key:
+            old, _ = winreg.QueryValueEx(key, 'JAVA_TOOL_OPTIONS')
+    except FileNotFoundError:
+        old = ''
+    new = merge_java_options(old)
+    if new != old:
+        # The user-level setter also notifies desktop apps of the change.
+        powershell("[Environment]::SetEnvironmentVariable('JAVA_TOOL_OPTIONS', $env:LEOHUB_OPTIONS, 'User')",
+                   LEOHUB_OPTIONS=new)
 
 
 def trust_ca(path):
@@ -67,7 +66,7 @@ def remove_readonly(function, path, error):
 
 
 def apply():
-    from windows_api import apply_lock, protect_directory
+    from windows import apply_lock, protect_directory
     with apply_lock():
         SSL_DIR.mkdir(exist_ok=True)
         require_plain(SSL_DIR)
