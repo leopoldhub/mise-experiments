@@ -16,14 +16,6 @@ if ($paths -match '[\\/](Microsoft[\\/]WinGet|Program Files[\\/]WinGet)[\\/](Pac
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# Use the same native bootstrap as enrollment; never pull the user's own repository.
-$fragment = Join-Path $env:MISE_CONFIG_DIR 'conf.d/00-leohub-defaults.toml'
-$header = Get-Content -LiteralPath $fragment -TotalCount 2
-if ($header[0] -ne '# Managed by LeoHub enrollment.' -or $header[1] -notmatch '^# Profile: ([a-z0-9][a-z0-9-]*)$') {
-    throw "Missing LeoHub profile in $fragment"
-}
-$profileName = $Matches[1]
-$origin = & git -C $checkout config --get remote.origin.url
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& mise.exe -E $profileName bootstrap --from $origin --from-dir $checkout --update --yes
+# The global defaults fragment declares the company checkout and selected profile.
+& mise.exe bootstrap --update --yes
 exit $LASTEXITCODE

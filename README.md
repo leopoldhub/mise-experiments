@@ -20,7 +20,15 @@ To test separately, set `$env:MISE_CONFIG_DIR` in a dedicated shell and use `--f
 
 ### Keep an enrolled workstation in sync
 
-Rerun the same enrollment command to fast-forward the **company** checkout and apply its defaults. Use a different `-E` value to switch profiles. Plain `mise bootstrap` reapplies the currently installed defaults; `--update` alone does not fetch this nested checkout. The `post-tools` hook runs `mise upgrade --global --yes` within the effective version requests, including personal pins, then reconciles selected Windows apps and configuration packages.
+After enrollment, run this from your home directory:
+
+```powershell
+mise bootstrap --update --yes
+```
+
+The global fragment declares the LeoHub checkout in `[bootstrap.repos]` and remembers the selected profile. Mise fast-forwards the checkout, refreshes the defaults fragment and applies the profile in the same run. No repository URL or `-E` flag is needed. The `post-tools` hook upgrades global tools within their effective version requests. If your main mise directory is itself a Git checkout with an upstream, mise may also fast-forward that checkout as part of its normal `--update` behavior.
+
+Use the enrollment command again only to change profile, or once to update an older enrollment whose fragment does not yet declare `[bootstrap.repos]`.
 
 - A request for `latest` follows the newest eligible release; a major-version request stays within that major. Exact pins change only when their effective declaration changes. An exact personal or project pin is not automatically converted to `latest`.
 - Publishing a package does not select it for everyone. Removing it from a profile stops selecting it through that profile; cached versions may still appear in `mise ls`. Use `mise ls --current` for active selections. Source edits reach installed tools via a **new published release**, not by replacing an existing ZIP.

@@ -17,6 +17,10 @@ function Enroll($profileName) {
     & mise -E $profileName bootstrap --from $repo --from-dir $checkout --update --yes
     if ($LASTEXITCODE) { throw 'Enrollment failed' }
 }
+function Update-Enrollment {
+    & mise bootstrap --update --yes
+    if ($LASTEXITCODE) { throw 'Profile update failed' }
+}
 try {
     [IO.Directory]::CreateDirectory($config) | Out-Null
     Git-Checked clone --quiet --no-local $root $repo
@@ -49,14 +53,15 @@ try {
         if (-not $tools.'leohub:verify'[0].installed) { throw 'Missing QA default' }
         # Simulate the company publishing a changed QA default; sync must re-read it.
         Add-Content -LiteralPath (Join-Path $repo 'profiles/qa.toml') -Value '"leohub:uuid" = "1.2.1"'
-        Git-Checked -C $repo add profiles/qa.toml
+        Add-Content -LiteralPath (Join-Path $repo 'defaults.toml.tera') -Value '# New shared defaults'
+        Git-Checked -C $repo add profiles/qa.toml defaults.toml.tera
         Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit -qm update
-        Enroll 'qa'
+        Update-Enrollment
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
         if (-not $tools.'leohub:uuid'[0].installed -or $tools.node[0].requested_version -ne '22') { throw 'Sync lost the profile update or local pin' }
         $updated = [IO.File]::ReadAllText($baseline)
-        Enroll 'qa'
-        if ($first -cne $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
+        Update-Enrollment
+        if ($updated -notmatch '# New shared defaults' -or $first -ceq $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
         Enroll 'po'
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
         if ($tools.'leohub:verify' -or $tools.node[0].requested_version -ne '22') { throw 'Profile switch failed' }
