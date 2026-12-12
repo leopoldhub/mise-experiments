@@ -45,7 +45,9 @@
 
    Résultat pour cet exemple : `Current profile: dev`.
 
-5. Installer `kill-port` pour le compte Windows, puis lancer la commande :
+5. Installer et utiliser un paquet du catalogue.
+
+   `mise use -g` installe le paquet pour le compte Windows. Exemple avec `antenia:kill-port` :
 
    ```bat
    mise use -g antenia:kill-port
