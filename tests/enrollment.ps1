@@ -95,9 +95,9 @@ files = ["input.txt"]
         Update-Enrollment
         if ($updated -notmatch '# New shared defaults' -or $first -ceq $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
         # Exercise the shipped CLI against the custom checkout and personal config.
-        & mise install antenia:leohub@1.1.0
+        & mise install antenia:leohub@1.0.0
         if ($LASTEXITCODE) { throw 'Profile wrapper failed to install' }
-        $wrapper = Join-Path (mise where antenia:leohub@1.1.0) 'bin/leohub.exe'
+        $wrapper = Join-Path (mise where antenia:leohub@1.0.0) 'bin/leohub.exe'
         if ((& python $wrapper list | Out-String) -notmatch 'Current profile: test-profile') { throw 'Wrapper lost active profile' }
         & python $wrapper join missing-profile
         if (-not $LASTEXITCODE) { throw 'Wrapper accepted an unknown profile' }
