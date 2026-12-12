@@ -1,0 +1,7 @@
+name = "kill-port"
+version = "1.0.0"
+description = "Find and stop local processes listening on selected TCP ports on Windows"
+tools = ["node@26"]
+run = "npm start"
+build = "npm ci --omit=dev --ignore-scripts --no-audit --no-fund"
+files = ["src", "package.json", "node_modules"]

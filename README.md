@@ -125,6 +125,15 @@ mise where $tool
 
 `mise install` installs without recording a selection. `mise use -g` also saves a personal default. New optional selections go to the standard global `config.toml` unless you have configured a different write target. Existing entries in `config.local.toml` still load and take precedence; no migration is needed. For a tool already declared by a profile, put personal overrides in `config.local.toml` rather than editing the generated defaults fragment. Use `mise exec -- <command> <arguments>` with the executable supplied by the release.
 
+To find and stop a local Windows TCP listener:
+
+```powershell
+mise use -g leohub:kill-port@1.0.0
+mise exec -- leohub-kill-port.cmd --interactive
+```
+
+Press Enter at the port prompt to browse listeners by port, process name, PID and address. You can also pass ports directly (`leohub-kill-port.cmd 3000 8080`). The command asks before stopping processes; add `--yes` to skip confirmation when passing ports directly.
+
 ## Optional WinGet desktop apps
 
 WinGet-backed tools use the same catalog identifiers and profile declarations as internal tools. Mise reports the **recipe version**; `winget list --id <vendor-id> --exact` reports the actual app version. A recipe's `winget` field is its exact vendor ID. Select one recipe version across projects: the Windows installation is shared within its scope.
