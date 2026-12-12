@@ -78,12 +78,17 @@
     ]
   },
   "wsl": {
-    "description": "Enable Windows Subsystem for Linux for WSL 2 without installing a distribution",
+    "description": "Enable Windows Subsystem for Linux and install Ubuntu without launching it",
     "releases": [
       {
         "apply": "sync",
         "sha256": "f72a902390351cd7cd02563a0408064f126b33dcbe0346df750efbc0b940fa89",
         "version": "1.0.0"
+      },
+      {
+        "apply": "sync",
+        "sha256": "881f6fe02218fb4b83bf7d6977557806723f279d98c1b3ac19dd65a98cdf2636",
+        "version": "1.1.0"
       }
     ]
   }

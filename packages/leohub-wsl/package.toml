@@ -1,6 +1,6 @@
 name = "wsl"
-version = "1.0.0"
-description = "Enable Windows Subsystem for Linux for WSL 2 without installing a distribution"
+version = "1.1.0"
+description = "Enable Windows Subsystem for Linux and install Ubuntu without launching it"
 tools = ["python@3.14"]
 run = "python apply.py"
 files = ["apply.py"]
