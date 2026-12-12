@@ -1,6 +1,8 @@
 # LeoHub architecture decisions
 
-These [MADR](https://adr.github.io/madr/) records describe the accepted design of the Windows workstation experiment. For enrollment, commands and release instructions, see the [workstation guide](../../README.md).
+These [MADR](https://adr.github.io/madr/) records document the architecture accepted for the Windows workstation prototype. The sample profiles, packages, version pins and configuration values illustrate how the design works. The production rollout will define its own target users, software catalog and workstation settings.
+
+For enrollment, commands and release instructions, see the [workstation guide](../../README.md).
 
 | ADR | Decision |
 | --- | --- |

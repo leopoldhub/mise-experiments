@@ -1,4 +1,6 @@
-# LeoHub tools for Windows workstations
+# LeoHub prototype for Windows workstations
+
+This prototype uses example profiles, packages and settings to demonstrate company-managed Windows workstations. Production user groups and their software and configuration requirements will be defined separately.
 
 `leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. This repository contains the Lua backend, catalog, package sources, verified release ZIPs, and profiles. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
 
@@ -15,7 +17,7 @@ mise -E po bootstrap --adopt $repo --update --save-env --yes
 
 Substitute `developer` or `qa` to choose that role. Omit the `MISE_CONFIG_DIR` assignment only if you intend to adopt the repo as your normal global configuration and its directory is fresh or already a checkout of this repo. In an isolated setup, set the same variable in each new shell before using the company config. Choose a checkout path without `#`: mise 2026.12.6 interprets it as a Git ref in a plugin source. Use your authenticated Git URL for a private deployment. Current mise can install missing Git via the host package manager before cloning.
 
-| Role | Automatically selected tools |
+| Example profile | Automatically selected tools in the prototype |
 | --- | --- |
 | `po` | None; all company packages are still discoverable |
 | `developer` | `node@26`, `leohub:digest@1.2.1` |
