@@ -1,47 +1,92 @@
-"""Build deterministic mise tool archives. Only the publisher needs Python."""
+"""Publish one package from its package.json. Run on a Node 26 build host."""
 
 import argparse
 import hashlib
 import io
 import json
 from pathlib import Path
-from zipfile import ZipFile, ZipInfo
+import re
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = {
-    'leohub-digest': ['digest.js', 'package.json', 'leohub-digest.cmd', 'leohub-digest'],
-    'leohub-uuid': ['leohub-uuid.ps1', 'leohub-uuid.cmd', 'leohub-uuid'],
-    'leohub-verify': ['leohub-verify.ps1', 'leohub-verify.cmd', 'leohub-verify'],
-}
+ARTIFACTS = ROOT / 'artifacts'
 
 
-def build(name, version):
-    source = ROOT / 'packages' / name
-    archive = ROOT / 'releases' / f'{name}-{version}.zip'
-    archive.parent.mkdir(exist_ok=True)
-    if name == 'leohub-digest':
-        declared = json.loads((source / 'package.json').read_text(encoding='utf-8'))['version']
-        if version != declared:
-            raise SystemExit(f'Expected version {declared} from package.json')
+def launcher(argv):
+    # Manifest arguments are literal tokens, not cmd.exe source. Only {app}
+    # expands at runtime. Reject shell syntax rather than guessing how to quote it.
+    tokens = []
+    for arg in argv:
+        if arg == '{app}':
+            tokens.append('"%~dp0..\\app"')
+        elif re.fullmatch(r'[A-Za-z0-9_./:@=-]+', arg):
+            tokens.append(arg)
+        else:
+            raise ValueError(f'Unsupported launcher argument: {arg!r}')
+    return ('@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
+            'set "LEOHUB_CALLER_CWD=%CD%"\r\n' + ' '.join(tokens) + ' %*\r\n').encode()
+
+
+def zip_entry(archive, name, data):
+    entry = ZipInfo(name)  # fixed timestamp and permissions across build hosts
+    entry.create_system = 3
+    entry.external_attr = 0o100644 << 16
+    archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+
+
+def build(source, spec):
     payload = io.BytesIO()
-    with ZipFile(payload, 'w') as package:
-        for filename in PACKAGES[name]:
-            entry = ZipInfo('bin/' + filename)
-            entry.create_system = 3
-            entry.external_attr = (0o100755 if filename == name else 0o100644) << 16
-            package.writestr(entry, (source / filename).read_bytes())
-    data = payload.getvalue()
-    if archive.exists() and archive.read_bytes() != data:
-        raise SystemExit(f'{archive.name} already exists with different contents; bump the version')
+    with TemporaryDirectory() as temp:
+        app = Path(temp) / 'app'
+        shutil.copytree(source, app, ignore=shutil.ignore_patterns('node_modules', '.git'))
+        if 'build' in spec:
+            subprocess.run(spec['build'], cwd=app, check=True)
+        with ZipFile(payload, 'w') as archive:
+            zip_entry(archive, f"bin/{spec['command']}.cmd", launcher(spec['run']))
+            for item in spec['files']:
+                path = app / item
+                if not path.exists() or not path.resolve().is_relative_to(app):
+                    raise ValueError(f'Missing or invalid package file: {item}')
+                files = sorted(path.rglob('*')) if path.is_dir() else [path]
+                for file in files:
+                    if file.is_file():
+                        zip_entry(archive, 'app/' + file.relative_to(app).as_posix(), file.read_bytes())
+    return payload.getvalue()
+
+
+def publish(source):
+    manifest = json.loads((source / 'package.json').read_text(encoding='utf-8'))
+    match = re.fullmatch(r'@leohub/([a-z0-9]+(?:-[a-z0-9]+)*)', manifest['name'])
+    version = manifest['version']
+    if not match or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', version):
+        raise ValueError('Expected @leohub/<name> and a numeric major.minor.patch version')
+    name = match[1]
+    spec = manifest['leohub']
+    if not re.fullmatch(r'[a-z0-9-]+', spec['command']) or not spec['run']:
+        raise ValueError('Expected a command name and a non-empty run argument list')
+    data = build(source, spec)
+    checksum = hashlib.sha256(data).hexdigest()
+    archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
+    index = ARTIFACTS / 'catalog.json'
+    catalog = json.loads(index.read_text(encoding='utf-8'))
+    tool = catalog.setdefault(name, {'releases': []})
+    record = {'version': version, 'sha256': checksum}
+    previous = next((r for r in tool['releases'] if r['version'] == version), None)
+    if (previous and previous != record) or (archive.exists() and archive.read_bytes() != data):
+        raise ValueError(f'{name}@{version} already exists with different contents; bump the version')
+    tool['description'] = manifest['description']
+    if not previous:
+        tool['releases'].append(record)
+        tool['releases'].sort(key=lambda r: tuple(map(int, r['version'].split('.'))))
     archive.write_bytes(data)
-    print(f'{archive.name}: sha256:{hashlib.sha256(data).hexdigest()}')
+    index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    print(f'{archive.name}: sha256:{checksum}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('name', choices=PACKAGES)
-    parser.add_argument('version', help='Numeric release version, e.g. 1.1.0')
-    args = parser.parse_args()
-    if not all(part.isascii() and part.isdigit() for part in args.version.split('.')):
-        parser.error('expected a dotted numeric release version')
-    build(args.name, args.version)
+    parser.add_argument('package_dir', type=Path, help='e.g. packages/leohub-digest')
+    publish(parser.parse_args().package_dir)

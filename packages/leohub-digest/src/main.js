@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 async function main() {
   if (process.versions.node.split('.')[0] !== '26') {
@@ -18,7 +18,7 @@ async function main() {
     throw new Error(`Unsupported digest algorithm in ${configPath}: ${algorithm}`);
   }
   const hash = createHash(algorithm);
-  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  for await (const chunk of createReadStream(resolve(process.env.LEOHUB_CALLER_CWD || process.env.INIT_CWD || process.cwd(), file))) hash.update(chunk);
   console.log(JSON.stringify({ algorithm, digest: hash.digest('hex') }));
 }
 

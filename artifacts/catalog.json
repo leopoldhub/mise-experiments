@@ -1,0 +1,54 @@
+{
+  "csv-summary": {
+    "description": "Count CSV records by column value, including quoted and multiline fields",
+    "releases": [
+      {
+        "sha256": "33c00e2a7e51997ce0824cb646d8336ec18b1cb5fd8d540c04e1dc54d6757eaf",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "digest": {
+    "description": "Hash a file using the company digest settings",
+    "releases": [
+      {
+        "sha256": "18a30e2be8414a055a36c853d9ac0031fe140e53f81ba3bce23541d4350de86d",
+        "version": "1.1.0"
+      },
+      {
+        "sha256": "7f8b6f048cabc6ca0b9a96099653df36a2fde51796ce703dcc0998b967cfbc95",
+        "version": "1.2.0"
+      }
+    ]
+  },
+  "uuid": {
+    "description": "Generate a version 4 UUID for test data",
+    "releases": [
+      {
+        "sha256": "976cbf0d6f14baa908477c6d9506c49535ae60376b8d8a033e6a27bfdd1439f7",
+        "version": "1.0.0"
+      },
+      {
+        "sha256": "bb444bf59f7eaadd6f80cd0cdd54087a1cfd44c4f731f14195be5b7044abde82",
+        "version": "1.1.0"
+      },
+      {
+        "sha256": "7e28499d9e5c61d71a83adbc36bf6f581f10fdef79ce47789a67e4e1fb9aac37",
+        "version": "1.2.0"
+      }
+    ]
+  },
+  "verify": {
+    "description": "Verify a file against an expected digest",
+    "releases": [
+      {
+        "sha256": "fcf6a385ad848d33be00049c556e8786cf47bad61811d81bbc4db8340d2257dd",
+        "version": "1.2.0"
+      },
+      {
+        "sha256": "1f065fa5ff3941bf0b64ebf18f373c0b1eed859d0b9db0bfe019e180ad684fb1",
+        "version": "1.3.0"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ function PLUGIN:BackendInstall(ctx)
     for _, release in ipairs(tool.releases) do
         if release.version == ctx.version then
             local name = "leohub-" .. ctx.tool .. "-" .. release.version .. ".zip"
-            local archive = require("file").join_path(RUNTIME.pluginDirPath, "releases", name)
+            local archive = require("file").join_path(RUNTIME.pluginDirPath, "artifacts", "releases", name)
             require("checksum").verify(archive, "sha256:" .. release.sha256)
             require("archiver").decompress(archive, ctx.install_path, { strip_components = 0 })
             return {}
