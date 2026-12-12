@@ -19,6 +19,12 @@ On a fresh device, install mise first with `winget install --id jdx.mise --exact
 
 The dev profile also selects Claude Code (`claude@latest`) through mise. On Windows, WinGet installs and updates [Claude Desktop](https://apps.microsoft.com/detail/9p6k58ths811) for the enrolled user from the `msstore` source.
 
+### WSL and Docker Desktop
+
+On Windows the `dev` profile enables WSL for Docker's WSL 2 backend, then installs Docker Desktop through WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package runs `wsl.exe --install --no-distribution` on install and sync. Windows checks for missing prerequisites; no Ubuntu or other user distribution is requested. There is no shutdown, unregister, disable, or uninstall action. Dropping the profile or pruning the mise tool leaves WSL and existing distributions in place.
+
+Windows may request elevation. If activation reports a pending reboot, restart Windows yourself, then rerun `mise bootstrap --update --yes`. Docker Desktop needs hardware virtualization and [WSL 2.1.5 or later](https://docs.docker.com/desktop/features/wsl/); on an older WSL installation, run `wsl --update`. Start Docker Desktop from Start, then use `wsl --version` and `docker version` to check the WSL runtime and Docker client/server.
+
 ### Development HTTPS (Windows `dev` profile)
 
 `leohub:https` runs its Python apply script with mise-managed Python 3.13 on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.

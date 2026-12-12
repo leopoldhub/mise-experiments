@@ -1,0 +1,6 @@
+name = "docker-desktop"
+version = "1.0.0"
+description = "Docker Desktop for Windows with the WSL 2 backend"
+winget = "Docker.DockerDesktop"
+winget_version = "latest"
+winget_scope = "machine"

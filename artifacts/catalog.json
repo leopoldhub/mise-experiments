@@ -10,6 +10,17 @@
       }
     ]
   },
+  "docker-desktop": {
+    "description": "Docker Desktop for Windows with the WSL 2 backend",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "Docker.DockerDesktop",
+        "winget_scope": "machine",
+        "winget_version": "latest"
+      }
+    ]
+  },
   "git": {
     "description": "Git for Windows (latest WinGet release)",
     "releases": [
@@ -63,6 +74,16 @@
           ]
         },
         "winget_scope": "machine"
+      }
+    ]
+  },
+  "wsl": {
+    "description": "Enable Windows Subsystem for Linux for WSL 2 without installing a distribution",
+    "releases": [
+      {
+        "apply": "sync",
+        "sha256": "f72a902390351cd7cd02563a0408064f126b33dcbe0346df750efbc0b940fa89",
+        "version": "1.0.0"
       }
     ]
   }
