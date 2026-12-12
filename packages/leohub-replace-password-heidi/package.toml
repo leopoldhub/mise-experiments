@@ -1,0 +1,6 @@
+name = "replace-password-heidi"
+version = "1.0.0"
+description = "Update the saved password in HeidiSQL sessions matching a database username"
+tools = ["python@3.14"]
+python_console = "replace_password_heidi.py"
+files = []

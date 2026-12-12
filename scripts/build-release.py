@@ -56,6 +56,27 @@ def zip_entry(archive, name, data):
     archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
 
 
+def python_console(app, spec, archive):
+    # t32.exe from the distlib 0.4.0 PyPI wheel (distlib/t32.exe): run the appended __main__.py ZIP as a Python
+    # application. The stub forwards argv to mise.exe without a command shell.
+    runtime, = spec['tools']
+    if not re.fullmatch(r'python@[0-9]+(?:\.[0-9]+)*', runtime):
+        raise ValueError('python_console requires one versioned Python runtime')
+    script = app / spec['python_console']
+    if script.suffix != '.py' or not script.resolve().is_relative_to(app):
+        raise ValueError('python_console must identify a Python file in the package')
+    if 'apply' in spec or 'run' in spec:
+        raise ValueError('python_console is a standalone CLI entry point')
+    payload = io.BytesIO()
+    with ZipFile(payload, 'w') as executable:
+        zip_entry(executable, '__main__.py', script.read_bytes())
+    launcher_dir = ROOT / 'scripts/distlib'
+    shebang = f'#!mise.exe exec {runtime} -- python\n'.encode('ascii')
+    zip_entry(archive, f"bin/{spec['name']}.exe",
+              (launcher_dir / 't32.exe').read_bytes() + shebang + payload.getvalue())
+    zip_entry(archive, 'licenses/distlib.txt', (launcher_dir / 'LICENSE.txt').read_bytes())
+
+
 def build(source, spec):
     payload = io.BytesIO()
     with TemporaryDirectory() as temp:
@@ -64,10 +85,13 @@ def build(source, spec):
         if 'build' in spec:
             subprocess.run(command(spec, 'build'), cwd=app, check=True)
         with ZipFile(payload, 'w') as archive:
-            entrypoint = launcher(spec)
-            zip_entry(archive, f"bin/leohub-{spec['name']}.cmd", entrypoint)
-            if spec.get('short_launcher', False):
-                zip_entry(archive, f"bin/{spec['name']}.cmd", entrypoint)
+            if 'python_console' in spec:
+                python_console(app, spec, archive)
+            else:
+                entrypoint = launcher(spec)
+                zip_entry(archive, f"bin/leohub-{spec['name']}.cmd", entrypoint)
+                if spec.get('short_launcher', False):
+                    zip_entry(archive, f"bin/{spec['name']}.cmd", entrypoint)
             for item in spec['files']:
                 path = app / item
                 if not path.exists() or not path.resolve().is_relative_to(app):

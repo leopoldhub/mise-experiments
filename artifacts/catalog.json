@@ -114,6 +114,15 @@
       }
     ]
   },
+  "replace-password-heidi": {
+    "description": "Update the saved password in HeidiSQL sessions matching a database username",
+    "releases": [
+      {
+        "sha256": "84ce2bbc4ab95e112e1b579dedb39c2989829670c9574ec86465056b33f9fcf3",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "sharex": {
     "description": "ShareX screen capture and sharing",
     "releases": [

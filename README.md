@@ -147,6 +147,18 @@ kill-port
 
 Press Enter at the port prompt to browse listeners by port, process name, PID and address. You can also pass ports directly (`kill-port 3000 8080`). The command asks before stopping processes; add `--yes` to skip confirmation when passing ports directly.
 
+### Replace a saved HeidiSQL password (optional, Windows)
+
+Close HeidiSQL to avoid it saving stale session settings on exit. Select the command once, then preview or update the sessions for a **database username**:
+
+```powershell
+mise use -g antenia:replace-password-heidi
+replace-password-heidi --user someuser --dry-run
+replace-password-heidi --user someuser
+```
+
+The command prompts for the new password without echoing it and asks before writing. It updates only the saved `Password` in matching registry sessions, including nested groups, under `HKCU:\Software\HeidiSQL\Servers` by default. It does not change the database account itself. Use `--target` to select another sessions key. With no arguments it prompts for username, password and dry-run mode. For existing automation, the legacy single-dash flags still work: supplying both `-user` and `-password` runs without prompting (`-non-interactive` rejects missing values). A password passed on the command line can appear in history or process listings. Use `--help` for all options.
+
 ## Optional WinGet desktop apps
 
 WinGet-backed tools use the same catalog identifiers and profile declarations as internal tools. Mise reports the **recipe version**; `winget list --id <vendor-id> --exact` reports the actual app version. A recipe's `winget` field is its exact vendor ID. Select one recipe version across projects: the Windows installation is shared within its scope.
@@ -170,7 +182,7 @@ In the project directory, `mise use --pin <tool-id>@<version>` records the exact
 - `artifacts/releases/` contains immutable, versioned ZIPs. `artifacts/catalog.json` records their descriptions, versions and SHA-256 hashes. The Lua backend reads this catalog; workstations install from the archives, never from the source folders.
 - New releases target Windows. Each ZIP contains `bin/<command>.cmd` and an `app/` directory. The publisher generates the `.cmd` as the Windows entry point. Prefer Python for package scripts: declare the interpreter in `tools`, use a run command such as `python apply.py`, and list the Python modules in `files`. Already published ZIPs retain their original contents.
 
-An archive package's `package.toml` declares its catalog `name`, release `version`, `description`, runtime `tools`, `run` command and `files` to ship. `build` is optional and runs in a temporary copy of the package before collecting files. The generated command is `leohub-<name>.cmd`. Set `short_launcher = true` to also ship `<name>.cmd`. For a Node app with dependencies, commit the npm lockfile, install the required dependencies during the build and include them in the release.
+An archive package's `package.toml` declares its catalog `name`, release `version`, `description`, runtime `tools`, `run` command and `files` to ship. `build` is optional and runs in a temporary copy of the package before collecting files. The generated command is `leohub-<name>.cmd`. For a standalone, single-file Python CLI, `python_console = "script.py"` replaces `run` and packages `<name>.exe` with a distlib launcher and embedded Python entry point; no batch file or PowerShell is involved. Set `short_launcher = true` to also ship `<name>.cmd`. For a Node app with dependencies, commit the npm lockfile, install the required dependencies during the build and include them in the release.
 
 The Node `package.json` contains standard npm metadata, including `"scripts": { "start": "node src/main.js" }`. From the package directory you can use `npm start -- <arguments>`. The generated Windows launcher selects the runtime, runs the same command in the installed app directory, forwards user arguments and returns the exit code. It suppresses npm's banner for machine-readable output and preserves the caller's directory for relative file arguments. No launcher details belong in `package.json`.
 
