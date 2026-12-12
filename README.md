@@ -128,11 +128,11 @@ mise where $tool
 To find and stop a local Windows TCP listener:
 
 ```powershell
-mise use -g leohub:kill-port@1.0.0
-mise exec -- leohub-kill-port.cmd --interactive
+mise use -g leohub:kill-port@1.0.1
+kill-port
 ```
 
-Press Enter at the port prompt to browse listeners by port, process name, PID and address. You can also pass ports directly (`leohub-kill-port.cmd 3000 8080`). The command asks before stopping processes; add `--yes` to skip confirmation when passing ports directly.
+Press Enter at the port prompt to browse listeners by port, process name, PID and address. You can also pass ports directly (`kill-port 3000 8080`). The command asks before stopping processes; add `--yes` to skip confirmation when passing ports directly.
 
 ## Optional WinGet desktop apps
 
@@ -157,7 +157,7 @@ In the project directory, `mise use --pin <tool-id>@<version>` records the exact
 - `artifacts/releases/` contains immutable, versioned ZIPs. `artifacts/catalog.json` records their descriptions, versions and SHA-256 hashes. The Lua backend reads this catalog; workstations install from the archives, never from the source folders.
 - New releases target Windows. Each ZIP contains `bin/<command>.cmd` and an `app/` directory. The publisher generates the `.cmd` as the Windows entry point. Prefer Python for package scripts: declare the interpreter in `tools`, use a run command such as `python apply.py`, and list the Python modules in `files`. Already published ZIPs retain their original contents.
 
-An archive package's `package.toml` declares its catalog `name`, release `version`, `description`, runtime `tools`, `run` command and `files` to ship. `build` is optional and runs in a temporary copy of the package before collecting files. The generated command is `leohub-<name>.cmd`. For a Node app with dependencies, commit the npm lockfile, install the required dependencies during the build and include them in the release.
+An archive package's `package.toml` declares its catalog `name`, release `version`, `description`, runtime `tools`, `run` command and `files` to ship. `build` is optional and runs in a temporary copy of the package before collecting files. The generated command is `leohub-<name>.cmd`. Set `short_launcher = true` to also ship `<name>.cmd`. For a Node app with dependencies, commit the npm lockfile, install the required dependencies during the build and include them in the release.
 
 The Node `package.json` contains standard npm metadata, including `"scripts": { "start": "node src/main.js" }`. From the package directory you can use `npm start -- <arguments>`. The generated Windows launcher selects the runtime, runs the same command in the installed app directory, forwards user arguments and returns the exit code. It suppresses npm's banner for machine-readable output and preserves the caller's directory for relative file arguments. No launcher details belong in `package.json`.
 

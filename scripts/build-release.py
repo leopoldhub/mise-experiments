@@ -62,7 +62,10 @@ def build(source, spec):
         if 'build' in spec:
             subprocess.run(command(spec, 'build'), cwd=app, check=True)
         with ZipFile(payload, 'w') as archive:
-            zip_entry(archive, f"bin/leohub-{spec['name']}.cmd", launcher(spec))
+            entrypoint = launcher(spec)
+            zip_entry(archive, f"bin/leohub-{spec['name']}.cmd", entrypoint)
+            if spec.get('short_launcher', False):
+                zip_entry(archive, f"bin/{spec['name']}.cmd", entrypoint)
             for item in spec['files']:
                 path = app / item
                 if not path.exists() or not path.resolve().is_relative_to(app):
@@ -139,6 +142,8 @@ def publish(source):
             validate_winget_options(spec['winget_options'])
             record['winget_options'] = spec['winget_options']
     else:
+        if not isinstance(spec.get('short_launcher', False), bool):
+            raise ValueError('short_launcher must be true or false')
         if spec.keys() & {'winget_version', 'winget_options', 'winget_scope', 'winget_source'}:
             raise ValueError('WinGet settings require a winget package ID')
         if any('winget' in release for release in tool['releases']):

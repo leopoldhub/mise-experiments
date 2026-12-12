@@ -63,6 +63,10 @@
       {
         "sha256": "2d1fbc6c5b30e5df4be70913fce7f6b1b7f5dd1742b5e7c0e14a9037d05bfcaf",
         "version": "1.0.0"
+      },
+      {
+        "sha256": "a29739559e54d5ef471f4430143b2e64e64185e098aab6a01919d6e3b8a50339",
+        "version": "1.0.1"
       }
     ]
   },
