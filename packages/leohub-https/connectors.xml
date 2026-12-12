@@ -1,0 +1,27 @@
+<!-- leohub:tomcat:https:begin -->
+<Connector
+    port="8080"
+    protocol="HTTP/1.1"
+    connectionTimeout="20000"
+    maxThreads="150"
+    maxPartCount="-1"
+    redirectPort="8443" />
+
+<Connector
+    port="8443"
+    protocol="org.apache.coyote.http11.Http11NioProtocol"
+    connectionTimeout="20000"
+    maxThreads="150"
+    maxPartCount="-1"
+    SSLEnabled="true"
+    scheme="https"
+    secure="true">
+    <SSLHostConfig>
+        <Certificate
+            certificateKeystoreFile="C:\SSL\anteniacert.p12"
+            certificateKeystoreType="PKCS12"
+            certificateKeystorePasswordFile="C:\SSL\anteniacert.pass"
+            type="RSA" />
+    </SSLHostConfig>
+</Connector>
+<!-- leohub:tomcat:https:end -->

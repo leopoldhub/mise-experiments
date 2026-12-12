@@ -1,0 +1,7 @@
+name = "https"
+version = "1.0.0"
+description = "Configure local HTTPS, Java trust and Tomcat connectors"
+tools = ["java@temurin-17", "mkcert@latest"]
+run = "powershell.exe -NoProfile -NonInteractive -File apply.ps1"
+files = ["apply.ps1", "tomcat.ps1", "java-options.ps1", "connectors.xml", "HttpsMaterials.java"]
+apply = "sync"

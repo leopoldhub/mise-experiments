@@ -15,6 +15,16 @@
       }
     ]
   },
+  "https": {
+    "description": "Configure local HTTPS, Java trust and Tomcat connectors",
+    "releases": [
+      {
+        "apply": "sync",
+        "sha256": "f7ddce96580ad2133682baa9ac77979986c01f4132e3e09d0396586d0bec6871",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "tortoisesvn": {
     "description": "TortoiseSVN with all MSI features, including the Subversion command-line tools",
     "releases": [

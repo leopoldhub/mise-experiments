@@ -17,6 +17,22 @@ On a fresh device, install mise first with `winget install --id jdx.mise --exact
 
 `--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; enrollment without a profile registers the backend only. To assign defaults later, add `profiles/<name>.toml` with the required mise declarations and enroll with `mise -E <name> bootstrap ...`. The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
 
+### Development HTTPS (Windows `dev` profile)
+
+`leohub:https` applies on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.
+
+The RSA application certificate covers `localhost`, `127.0.0.1`, and `::1`. In a marked directory the CA/key are reused, the leaf is reissued when missing, invalid or within 30 days of expiry, and application stores are derived from that same key and certificate. A missing or invalid CA/key in a marked directory stops the run instead of silently changing the trust anchor. The generated `anteniacert.pass` protects both application stores. `java-trust.jks` combines the Temurin 17 distribution's `cacerts` with the development CA; the public truststore password is `changeit`.
+
+Only the **public** development root is added to Windows `CurrentUser\Root`. The three JSSE truststore properties are merged into the **user** `JAVA_TOOL_OPTIONS`; unrelated options are retained. The package replaces active HTTP/HTTPS connectors in installed mise Tomcats and Tomcat homes directly below `C:\tools`. AJP connectors and unrelated XML elements remain in place. The connectors use ports 8080/8443; only one such server can bind these ports at once. The enrolled account needs write access to the target `conf/server.xml` files.
+
+Reopen the terminal/IDE and restart Tomcat to pick up environment and connector changes. To reapply or check a running server:
+
+```powershell
+mise exec -- leohub-https.cmd apply
+[Environment]::GetEnvironmentVariable('JAVA_TOOL_OPTIONS', 'User')
+curl.exe -I https://localhost:8443/
+```
+
 ### Windows account environment
 
 On enrollment and sync, LeoHub sets `FOXNET_DIR`, `GED_DIR`, `NOVANET_DIR`, `OWLNET_DIR`, and `PORTAIL_APP_FOLDER` to `C:\tools\applications` for the **current Windows user**, including when no profile is selected. The declarations are in [user-environment.json](user-environment.json). They apply outside mise as well; existing processes may need to be restarted to inherit the new values. To check the saved value directly, run `[Environment]::GetEnvironmentVariable('FOXNET_DIR', 'User')` in PowerShell.
