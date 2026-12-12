@@ -7,8 +7,8 @@ mkcert = "latest"
 claude = "latest"
 # Follow the latest LeoHub recipe; WinGet resolves the Git version.
 "antenia:git" = { version = "latest", os = ["windows"] }
-"antenia:tortoisesvn" = { version = "1.14.9.29743", os = ["windows"] }
-"antenia:https" = { version = "1.0.2", os = ["windows"], depends = ["java", "mkcert", "tomcat"] }
+"antenia:tortoisesvn" = { version = "1.0.0", os = ["windows"] }
+"antenia:https" = { version = "1.0.0", os = ["windows"], depends = ["java", "mkcert", "tomcat"] }
 "antenia:jetbrains-toolbox" = { version = "latest", os = ["windows"] }
 "antenia:heidisql" = { version = "latest", os = ["windows"] }
 "antenia:notepad-plus-plus" = { version = "latest", os = ["windows"] }

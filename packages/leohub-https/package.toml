@@ -1,5 +1,5 @@
 name = "https"
-version = "1.0.2"
+version = "1.0.0"
 description = "Configure local HTTPS, Java trust and Tomcat connectors"
 tools = ["python@3.14", "java@temurin-17", "mkcert@latest"]
 run = "python apply.py"

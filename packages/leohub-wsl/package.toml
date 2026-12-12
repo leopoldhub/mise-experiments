@@ -1,5 +1,5 @@
 name = "wsl"
-version = "1.2.0"
+version = "1.0.0"
 description = "Enable Windows Subsystem for Linux without installing or registering a distribution"
 tools = ["python@3.14"]
 run = "python apply.py"

@@ -2,7 +2,7 @@
 
 These [MADR](https://adr.github.io/madr/) records document how LeoHub manages Windows workstation tools and settings. Profile names and package selections are configuration choices; the examples do not prescribe user groups or a software catalog.
 
-For enrollment, commands and release instructions, see the [workstation guide](../../README.md).
+For enrollment, commands and release instructions, see the [LeoHub documentation](../README.md).
 
 | ADR | Decision |
 | --- | --- |

@@ -38,11 +38,6 @@
       {
         "version": "1.0.0",
         "winget": "Git.Git",
-        "winget_version": "latest"
-      },
-      {
-        "version": "1.0.1",
-        "winget": "Git.Git",
         "winget_scope": "auto",
         "winget_version": "latest"
       }
@@ -64,18 +59,8 @@
     "releases": [
       {
         "apply": "sync",
-        "sha256": "f7ddce96580ad2133682baa9ac77979986c01f4132e3e09d0396586d0bec6871",
+        "sha256": "98ba92f5c2c7ec428961cffd5b2c5e4afd38baef2d88b0383b01640d7d8f8f09",
         "version": "1.0.0"
-      },
-      {
-        "apply": "sync",
-        "sha256": "52a5de74320e62ead6ae373e572f24312bb0079d067fc7e7a85fdb0d9308ab62",
-        "version": "1.0.1"
-      },
-      {
-        "apply": "sync",
-        "sha256": "8d812b953f772339cf884d901abebcf48ac678edfecaedbcca39d014c1cd95f0",
-        "version": "1.0.2"
       }
     ]
   },
@@ -94,12 +79,8 @@
     "description": "Find and stop local processes listening on selected TCP ports on Windows",
     "releases": [
       {
-        "sha256": "2d1fbc6c5b30e5df4be70913fce7f6b1b7f5dd1742b5e7c0e14a9037d05bfcaf",
-        "version": "1.0.0"
-      },
-      {
         "sha256": "a29739559e54d5ef471f4430143b2e64e64185e098aab6a01919d6e3b8a50339",
-        "version": "1.0.1"
+        "version": "1.0.0"
       }
     ]
   },
@@ -147,7 +128,7 @@
     "description": "TortoiseSVN with all MSI features, including the Subversion command-line tools",
     "releases": [
       {
-        "version": "1.14.9.29743",
+        "version": "1.0.0",
         "winget": "TortoiseSVN.TortoiseSVN",
         "winget_options": {
           "install": [
@@ -159,7 +140,8 @@
             "ADDLOCAL=ALL"
           ]
         },
-        "winget_scope": "machine"
+        "winget_scope": "machine",
+        "winget_version": "1.14.9.29743"
       }
     ]
   },
@@ -179,28 +161,8 @@
     "releases": [
       {
         "apply": "sync",
-        "sha256": "f72a902390351cd7cd02563a0408064f126b33dcbe0346df750efbc0b940fa89",
-        "version": "1.0.0"
-      },
-      {
-        "apply": "sync",
-        "sha256": "881f6fe02218fb4b83bf7d6977557806723f279d98c1b3ac19dd65a98cdf2636",
-        "version": "1.1.0"
-      },
-      {
-        "apply": "sync",
-        "sha256": "48d551386a09c6215ae57f1d429117f52d9cbcac8278a5c21a40c5deff22c21b",
-        "version": "1.1.1"
-      },
-      {
-        "apply": "sync",
-        "sha256": "88d9020080d871a2af59b4d4e63caf27475120a654c5e03cf1e0f73b8cca9b02",
-        "version": "1.1.2"
-      },
-      {
-        "apply": "sync",
         "sha256": "8bc41b3528132fe39cfcf251a66a78ee9b78a955854bdfd2407bd3ddc0434b01",
-        "version": "1.2.0"
+        "version": "1.0.0"
       }
     ]
   }

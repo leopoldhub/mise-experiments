@@ -21,6 +21,8 @@ Keep authoring files under [packages/](../../packages/) and installable ZIPs und
 
 Git alone can deliver these internal packages; SDKs and vendor installers retain their own sources. Serving the same artifacts over HTTPS would require a separate host. Keep previously published archives and cataloged versions so older project pins remain installable. WinGet recipes are the [documented exception](0007-winget-desktop-apps.md): their installers are not stored in Git.
 
+The [1.0.0 catalog reset](../how-to/catalog-reset.md) is a one-time exception to version retention. Subsequent publications still use this policy.
+
 ### Consequences
 
 * A catalog release and a profile rollout can happen separately. A checksum mismatch fails installation rather than executing changed contents under the old version.

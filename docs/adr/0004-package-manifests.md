@@ -21,6 +21,8 @@ Use `package.toml` for LeoHub release metadata: the catalog name and version, de
 
 For Windows, the publisher generates one `.cmd` launcher in `bin/`, with the payload in `app/`. The launcher selects the runtime, runs in the installed app directory, forwards arguments and propagates the exit code. File-oriented tools can resolve relative input paths against the original caller's directory. Keep `.cmd` rather than asking authors to maintain PowerShell wrappers or introducing a compiled launcher.
 
+Standalone single-file Python CLIs now also support a native launcher; see [archive package fields](../reference/packages.md#archive-packages).
+
 ### Consequences
 
 * Build tools belong on the publishing machine. A Node package with runtime dependencies can use `npm ci` with a committed lockfile and include the resolved dependencies in its ZIP. A workstation can run the package without resolving libraries from npm.
