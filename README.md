@@ -28,6 +28,18 @@ mise use -g antenia:sharex
 mise use -g antenia:bruno
 ```
 
+### List, join, or leave a workstation profile
+
+The `leohub` command (`antenia:leohub`) is included in common Windows enrollment. On an existing workstation, run `mise bootstrap --update --yes` from your home directory once to pick it up.
+
+```powershell
+leohub list       # Show profiles in this enrollment’s checkout and the current selection
+leohub join dev   # Switch to dev and apply its tools with mise bootstrap
+leohub leave      # Return to common defaults
+```
+
+One profile is active at a time. Leaving keeps your enrollment and personal tool selections; it does not uninstall desktop applications. `list` works offline against the local checkout. Run the normal sync to discover newly published profiles.
+
 ### Optional: WSL and Docker Desktop
 
 Neither tool is selected by default. To enable WSL on Windows, and optionally install Docker Desktop with the WSL 2 backend, run these in order (skip the first command if WSL 2 is already set up):

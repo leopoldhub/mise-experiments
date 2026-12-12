@@ -1,2 +1,3 @@
 [tools]
 "antenia:claude-desktop" = { version = "latest", os = ["windows"] }
+"antenia:leohub" = { version = "latest", os = ["windows"] }

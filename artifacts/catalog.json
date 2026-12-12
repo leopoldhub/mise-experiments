@@ -103,6 +103,15 @@
       }
     ]
   },
+  "leohub": {
+    "description": "List, join, and leave workstation profiles through mise",
+    "releases": [
+      {
+        "sha256": "389686941b32845adf61c60a225d575828b9497726918eed2b73d28d3b90937b",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "notepad-plus-plus": {
     "description": "Notepad++ text editor",
     "releases": [
