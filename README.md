@@ -19,7 +19,7 @@ On a fresh device, install mise first with `winget install --id jdx.mise --exact
 
 ### Development HTTPS (Windows `dev` profile)
 
-`leohub:https` applies on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.
+`leohub:https` runs its Python apply script with mise-managed Python 3.13 on installation and on workstation sync. **On first apply, or if you remove `C:\SSL\.generated`, it clears the contents of `C:\SSL` before generating a local CA.** Use this dedicated directory only for this setup. The enrolled account must own and be able to write it. The package restricts access to the account, SYSTEM and local Administrators before generating private keys. Keys and passwords are generated on the workstation, never published in the package.
 
 The RSA application certificate covers `localhost`, `127.0.0.1`, and `::1`. In a marked directory the CA/key are reused, the leaf is reissued when missing, invalid or within 30 days of expiry, and application stores are derived from that same key and certificate. A missing or invalid CA/key in a marked directory stops the run instead of silently changing the trust anchor. The generated `anteniacert.pass` protects both application stores. `java-trust.jks` combines the Temurin 17 distribution's `cacerts` with the development CA; the public truststore password is `changeit`.
 
@@ -131,7 +131,7 @@ In the project directory, `mise use --pin <tool-id>@<version>` records the exact
 
 - `packages/leohub-<name>/` contains `package.toml` (LeoHub release and launch settings), `src/` and, for Node apps, an ordinary npm `package.json`. For packages with dependencies, commit `package-lock.json` here too.
 - `artifacts/releases/` contains immutable, versioned ZIPs. `artifacts/catalog.json` records their descriptions, versions and SHA-256 hashes. The Lua backend reads this catalog; workstations install from the archives, never from the source folders.
-- New releases target Windows. Each ZIP contains `bin/<command>.cmd` and an `app/` directory. The publisher generates the `.cmd`; package authors do not write PowerShell or shell launchers. Already published ZIPs retain their original contents.
+- New releases target Windows. Each ZIP contains `bin/<command>.cmd` and an `app/` directory. The publisher generates the `.cmd` as the Windows entry point. Prefer Python for package scripts: declare the interpreter in `tools`, use a run command such as `python apply.py`, and list the Python modules in `files`. Already published ZIPs retain their original contents.
 
 An archive package's `package.toml` declares its catalog `name`, release `version`, `description`, runtime `tools`, `run` command and `files` to ship. `build` is optional and runs in a temporary copy of the package before collecting files. The generated command is `leohub-<name>.cmd`. For a Node app with dependencies, commit the npm lockfile, install the required dependencies during the build and include them in the release.
 

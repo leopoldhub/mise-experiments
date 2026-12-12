@@ -22,6 +22,11 @@
         "apply": "sync",
         "sha256": "f7ddce96580ad2133682baa9ac77979986c01f4132e3e09d0396586d0bec6871",
         "version": "1.0.0"
+      },
+      {
+        "apply": "sync",
+        "sha256": "52a5de74320e62ead6ae373e572f24312bb0079d067fc7e7a85fdb0d9308ab62",
+        "version": "1.0.1"
       }
     ]
   },
