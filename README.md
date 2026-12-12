@@ -34,6 +34,12 @@ The `MISE_CONFIG_DIR` line alone separates the profile and checkout, **not** the
 
 This is mise isolation, not a separate Windows user: managed files outside mise, WinGet installations and configuration-package effects still target the same account. Use a disposable user or VM to isolate those effects as well. Avoid `#` in the checkout path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
 
+### If an older `--adopt` checkout cannot fast-forward
+
+If `mise bootstrap --update` reports local changes to a tracked `config.toml` **at the root of the mise config directory**, check the layout before retrying. Older enrollments used that directory itself as the company Git checkout. In the fragment layout the checkout is its `leohub/` child, and `config.toml` belongs to the user. A fetch can succeed even though Git refused to merge. Stashing and reapplying the whole old file is not a migration: it contains the old company hooks and plugin path as well as local edits.
+
+For an isolated test, leave the old directory intact. In a new PowerShell window follow the isolated enrollment commands above, using a fresh sibling such as `LeoHub\mise-config-v2` in the first assignment. This preserves the old working tree, Git index and any ignored `*.local.toml` files. After verifying the new enrollment with `mise config ls`, carry over the desired personal declarations only. Use `git -C <old-directory> diff HEAD -- config.toml` to distinguish tracked edits from the old company baseline; also check `config.local.toml` for optional selections, which that diff won't show. Do not copy the old company bootstrap or plugin configuration over the new defaults.
+
 ### Keep an enrolled workstation in sync
 
 After enrollment, run this from your home directory:
@@ -44,7 +50,7 @@ mise bootstrap --update --yes
 
 The global fragment declares the LeoHub checkout in `[bootstrap.repos]` and remembers the selected profile. Mise fast-forwards the checkout, refreshes the defaults fragment and applies the profile in the same run. No repository URL or `-E` flag is needed. The `post-tools` hook upgrades global tools within their effective version requests. If your main mise directory is itself a Git checkout with an upstream, mise may also fast-forward that checkout as part of its normal `--update` behavior.
 
-Use the enrollment command again only to change profile, or once to update an older enrollment whose fragment does not yet declare `[bootstrap.repos]`.
+Use the enrollment command again only to change profile, or once to update an older **fragment-based** enrollment whose fragment does not yet declare `[bootstrap.repos]`.
 
 - A request for `latest` follows the newest eligible release; a major-version request stays within that major. Exact pins change only when their effective declaration changes. An exact personal or project pin is not automatically converted to `latest`.
 - Publishing a package does not select it for everyone. Removing it from a profile stops selecting it through that profile; cached versions may still appear in `mise ls`. Use `mise ls --current` for active selections. Source edits reach installed tools via a **new published release**, not by replacing an existing ZIP.
