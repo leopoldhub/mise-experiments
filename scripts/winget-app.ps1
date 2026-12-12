@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][string]$InstallPath,
     [string]$Id,
     [string]$Version,
-    [string]$OptionsJson = '{}'
+    [string]$OptionsJson = '{}',
+    [string]$RemoveAppId
 )
 $ErrorActionPreference = 'Stop'
 $receipt = Join-Path $InstallPath 'winget.json'
@@ -70,6 +71,11 @@ try {
     $parent = Split-Path -Parent $InstallPath
     $ownedHere = $ownerPath -and (Split-Path -Parent $ownerPath) -eq $parent
     if ($Action -eq 'Uninstall' -and $ownerPath -ne $InstallPath) { return }
+    # Normal removal only detaches the receipt. No WinGet query or install history needed.
+    if ($Action -eq 'Uninstall' -and $RemoveAppId -ne $Id) {
+        Remove-Item -LiteralPath $owner
+        return
+    }
     $installed = Get-InstalledVersion
 
     if ($Action -eq 'Uninstall') {

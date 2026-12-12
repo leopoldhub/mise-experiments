@@ -121,14 +121,27 @@ upgrade = ["--architecture", "x64"]
 
 Each operation takes an argument array (one token per item, not shell code). Install and upgrade support `--architecture`, `--locale`, `--installer-type`, `--location`, `--custom`, `--override`, and `--log`; upgrade also supports `--uninstall-previous`. Uninstall supports `--log`, `--purge`, and `--preserve` where applicable. Uninstall uses the receipt's saved options and actual installed version; ID, source, scope, version and noninteractive flags remain adapter-controlled. Publish a new manifest revision to change these settings. The published VS Code recipe has no architecture restriction.
 
-To remove a personal selection and prune it when no other tracked config needs it:
+**Default removal keeps the Windows app.** To remove a personal selection and its unused mise installation, run:
 
 ```powershell
 $configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config\mise' }
 mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
 ```
 
-For an install made with `mise install` only, use `mise uninstall leohub:powertoys@<installed-manifest-version>`. Uninstall alone does not remove a profile or project declaration, so the next install can bring it back. The adapter delegates removal to WinGet only for the LeoHub-owned installation matching that receipt and version. Pruning a superseded receipt leaves the current app alone. A matching installation that already existed is recorded but not taken over; a conflicting external version is reported rather than silently replaced. If an external updater changed the version, uninstall leaves that copy in place.
+When mise actually removes the current receipt, LeoHub drops its ownership marker without calling WinGet. No uninstall history is retained. If another tracked configuration still requests the tool, `unuse` may keep the installation. `mise uninstall leohub:powertoys@0.102.3290` removes an installed receipt directly but leaves declarations intact, so the next bootstrap can install it again.
+
+**To remove the Windows app as well**, opt in *before* removing the receipt. Set `LEOHUB_WINGET_REMOVE` to the exact WinGet ID for that invocation only. For the same personal selection:
+
+```powershell
+$env:LEOHUB_WINGET_REMOVE = 'Microsoft.PowerToys'
+try {
+    mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
+} finally {
+    Remove-Item Env:LEOHUB_WINGET_REMOVE
+}
+```
+
+The same opt-in works with `mise uninstall`. Do not persist it in your profile or scheduled task. A boolean such as `true` or a different app ID does not authorize removal. Even with the matching ID, the uninstall hook calls WinGet only for the current LeoHub-owned receipt and recorded installed version; it leaves a pre-existing, superseded or externally upgraded app alone. Ownership is still tracked **during management** so normal updates respect independently installed apps. Once detached, you can remove the app directly with WinGet later if desired.
 
 A WinGet app is a single Windows installation, not an SDK with side-by-side versions. Select one version across your profiles/projects; switching directories doesn't switch the desktop app. The adapter doesn't force a downgrade. Set `winget = "Publisher.AppId"` in a `package.toml` along with the name, recipe version and description (see `packages/leohub-powertoys/package.toml`). Run the normal publisher; it records the mapping without a ZIP. Keep that ID stable across releases. This adapter is for packages with a **user-scope installer**; it does not install or remove machine-wide software.
 

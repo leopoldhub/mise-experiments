@@ -9,6 +9,9 @@ function M.run(action, path, release)
         env.LEOHUB_ID = release.winget
         env.LEOHUB_VERSION = release.winget_version or release.version
         env.LEOHUB_OPTIONS = require("json").encode(release.winget_options or {})
+    elseif action == "Uninstall" then
+        -- Scope physical removal to one WinGet ID, never all hooks in a prune.
+        command = command .. " -RemoveAppId $env:LEOHUB_WINGET_REMOVE"
     end
     require("cmd").exec(command, {
         cwd = RUNTIME.pluginDirPath,

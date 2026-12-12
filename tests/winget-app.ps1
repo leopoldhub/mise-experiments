@@ -52,15 +52,26 @@ try {
     Install-App $v2 '2.0.0'
     & $adapter Uninstall -InstallPath $v1
     if ($global:testApp -ne '2.0.0') { throw 'Pruning the old release removed the current app' }
-    $global:testFail = 'uninstall'
-    Expect-Failure { & $adapter Uninstall -InstallPath $v2 }
-    $global:testFail = $null
+    # The current app survives default removal even when WinGet is unavailable.
+    $owner = Join-Path $temp 'LeoHub/winget/Microsoft.PowerToys.owner'
+    $global:testFail = 'list'
     & $adapter Uninstall -InstallPath $v2
-    if ($global:testApp -or ($global:testMutations -join ',') -ne 'install,upgrade,uninstall') { throw 'Unexpected WinGet lifecycle' }
+    if ((Test-Path -LiteralPath $owner) -or $global:testApp -ne '2.0.0') { throw 'Default uninstall did not detach cleanly' }
+    $global:testFail = $null
+    $global:testApp = $null
+    Install-App $v2 '2.0.0'
+    # Pruning a superseded receipt must never remove the current app, even with opt-in.
+    & $adapter Uninstall -InstallPath $v1 -RemoveAppId Microsoft.PowerToys
+    if ((Get-Content -Raw -LiteralPath $owner) -ne $v2) { throw 'Old receipt cleared current ownership' }
+    $global:testFail = 'uninstall'
+    Expect-Failure { & $adapter Uninstall -InstallPath $v2 -RemoveAppId Microsoft.PowerToys }
+    $global:testFail = $null
+    & $adapter Uninstall -InstallPath $v2 -RemoveAppId Microsoft.PowerToys
+    if ((Test-Path -LiteralPath $owner) -or $global:testApp -or ($global:testMutations -join ',') -ne 'install,upgrade,install,uninstall') { throw 'Unexpected WinGet lifecycle' }
 
     $global:testApp = '1.0.0.0' # existing installation, with Windows trailing zero
     Install-App $v1 '1.0.0'
-    & $adapter Uninstall -InstallPath $v1
+    & $adapter Uninstall -InstallPath $v1 -RemoveAppId Microsoft.PowerToys
     Expect-Failure { Install-App $v2 '2.0.0' }
     if ($global:testApp -ne '1.0.0.0') { throw 'Pre-existing install changed' }
     $global:testApp = $null
@@ -69,7 +80,7 @@ try {
     $global:testFail = $null
     Install-App $v1 '1.0.0'
     $global:testApp = '9.0.0'
-    & $adapter Uninstall -InstallPath $v1
+    & $adapter Uninstall -InstallPath $v1 -RemoveAppId Microsoft.PowerToys
     if ($global:testApp -ne '9.0.0') { throw 'Externally upgraded app removed' }
     $global:testFloating = $true
     $global:testApp = $null
@@ -81,14 +92,19 @@ try {
     Sync-Floating
     Sync-Floating # already-current HRESULT must be a successful sync
     if ($global:testApp -ne '3.0.0' -or $global:lastArgs[-1] -ne 'C:\work logs\upgrade.txt') { throw 'Floating upgrade failed' }
-    & $adapter Uninstall -InstallPath $v2
-    if ($global:testApp -or $global:lastArgs[-1] -ne '--preserve' -or $global:lastArgs -notcontains '3.0.0') { throw 'Uninstall did not use the installed version and saved options' }
+    & $adapter Uninstall -InstallPath $v2 -RemoveAppId Microsoft.PowerToys
+    if ((Test-Path -LiteralPath $owner) -or $global:testApp -or $global:lastArgs[-1] -ne '--preserve' -or $global:lastArgs -notcontains '3.0.0') { throw 'Uninstall did not use the installed version and saved options' }
     $global:testApp = '2.0.0'
     Sync-Floating
     & $adapter Uninstall -InstallPath $v2
     if ($global:testApp -ne '2.0.0') { throw 'Floating request changed an external installation' }
     $opts = '{"install":["--scope","machine"]}'
     Expect-Failure { Sync-Floating }
+    $global:testApp = $null
+    $global:testFloating = $false
+    Install-App $v1 '1.0.0'
+    & $adapter Uninstall -InstallPath $v1 -RemoveAppId Microsoft.VisualStudioCode
+    if ($global:testApp -ne '1.0.0' -or (Test-Path -LiteralPath $owner)) { throw 'Wrong WinGet ID did not default to detach' }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }
