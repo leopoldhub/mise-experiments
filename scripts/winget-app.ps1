@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$InstallPath,
     [Parameter(Mandatory)][string]$Id,
     [Parameter(Mandatory)][string]$Version,
+    [ValidateSet('user', 'machine')][string]$Scope = 'user',
     [string]$OptionsJson = '{}'
 )
 $ErrorActionPreference = 'Stop'
@@ -28,10 +29,10 @@ foreach ($operation in $options.PSObject.Properties) {
         if ($i -ge $tokens.Count) { throw "Missing WinGet option value for $($option.Name)" }
     }
 }
-$common = @('--id', $Id, '--exact', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
+$common = @('--id', $Id, '--exact', '--source', 'winget', '--scope', $Scope, '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
 function Get-InstalledVersion {
-    $lines = & winget.exe list @common --scope user
+    $lines = & winget.exe list @common
     if ($LASTEXITCODE -eq $notFound) { return $null }
     if ($LASTEXITCODE -ne 0) { throw "winget list $Id failed ($LASTEXITCODE): $lines" }
     # Match the exact ID column, independent of display name and localized headers.
@@ -77,7 +78,7 @@ try {
         if ($options.$operation) { $extra = $options.$operation }
         $pin = @()
         if (-not $floating) { $pin = @('--version', $Version) }
-        & winget.exe $operation @common --scope user @pin --silent --accept-package-agreements @extra | Out-Host
+        & winget.exe $operation @common @pin --silent --accept-package-agreements @extra | Out-Host
         $code = $LASTEXITCODE
         $upToDate = $floating -and $operation -eq 'upgrade' -and $code -eq [int]0x8A15002B
         if ($code -ne 0 -and -not $upToDate) { throw "winget $operation $Id failed ($code)" }
@@ -85,7 +86,7 @@ try {
         if (-not $actual -or (-not $floating -and (Compare-AppVersion $actual $Version) -lt 0)) { throw "$Id $Version not found after $operation" }
     }
     [IO.Directory]::CreateDirectory($InstallPath) | Out-Null
-    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version; installed_version=$actual} | ConvertTo-Json -Depth 4 -Compress))
+    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version; installed_version=$actual; scope=$Scope} | ConvertTo-Json -Depth 4 -Compress))
 } finally {
     if ($held) { $lock.ReleaseMutex() }
     $lock.Dispose()

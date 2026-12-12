@@ -14,8 +14,9 @@ foreach ($package in $catalog.PSObject.Properties) {
         if ($release.winget) {
             if (@($tool.Value).Count -gt 1) { throw "Select one version of WinGet package leohub:$name" }
             $target = if ($release.winget_version) { $release.winget_version } else { $release.version }
+            $scope = if ($release.winget_scope) { $release.winget_scope } else { 'user' }
             $options = if ($release.winget_options) { $release.winget_options | ConvertTo-Json -Depth 4 -Compress } else { '{}' }
-            & (Join-Path $PSScriptRoot 'winget-app.ps1') -Id $release.winget -Version $target -OptionsJson $options -InstallPath $entry.install_path
+            & (Join-Path $PSScriptRoot 'winget-app.ps1') -Id $release.winget -Version $target -Scope $scope -OptionsJson $options -InstallPath $entry.install_path
             continue
         }
         if ($release.apply -ne 'sync') { continue }

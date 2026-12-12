@@ -11,7 +11,7 @@ $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
 mise -E dev bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
 ```
 
-The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26 and Maven 3.10. On Windows it also installs Git for the current user and follows the latest applicable version from WinGet on sync. Java 8 is first on the profile’s PATH by default. To run with a different JDK, use e.g. `mise exec java@temurin-17 -- java -version`. Omit `-E dev` for enrollment without profile tools.
+The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26 and Maven 3.10. On Windows, Git tracks the latest applicable WinGet release for the current user. TortoiseSVN 1.14.9 (WinGet version `1.14.9.29743`) installs machine-wide and may prompt for administrator approval. On install and upgrade its MSI receives `ADDLOCAL=ALL`, including the Explorer integration and `svn.exe`. Verify in a new terminal with `svn --version --quiet`. If an equal or newer installation lacks the CLI, sync keeps that version; use the installer’s Modify option to add the command-line tools. Java 8 is first on the profile’s PATH by default. To run with a different JDK, use e.g. `mise exec java@temurin-17 -- java -version`. Omit `-E dev` for enrollment without profile tools.
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
@@ -96,14 +96,14 @@ mise where $tool
 
 ## Optional WinGet desktop apps
 
-WinGet-backed tools use the same catalog identifiers and profile declarations as internal tools. Mise reports the **recipe version**; `winget list --id <vendor-id> --exact` reports the actual app version. A recipe's `winget` field is its exact vendor ID. Select one recipe version across projects: the current-user WinGet installation is shared.
+WinGet-backed tools use the same catalog identifiers and profile declarations as internal tools. Mise reports the **recipe version**; `winget list --id <vendor-id> --exact` reports the actual app version. A recipe's `winget` field is its exact vendor ID. Select one recipe version across projects: the Windows installation is shared within its scope.
 
 | Recipe policy | Installation and sync |
 | --- | --- |
 | Numeric `winget_version` (defaults to the recipe version) | Install the pin if absent, or upgrade an older copy to it. Keep an equal or newer copy. If the versions cannot be compared, leave the app untouched and report the mismatch. |
-| `winget_version = "latest"` | Install or upgrade without a vendor version pin. A globally selected app follows the newest applicable user-scope release on sync, regardless of who installed it. |
+| `winget_version = "latest"` | Install or upgrade without a vendor version pin. A globally selected app follows the newest applicable release in the declared scope on sync, regardless of who installed it. |
 
-Optional `winget_options.install` and `winget_options.upgrade` lists pass one argument per token, subject to the [supported options](scripts/winget-options.json). The adapter retains control of ID, source, scope, version and noninteractive flags. Publish a new recipe revision to change these settings. A WinGet recipe needs no ZIP or launcher.
+Optional `winget_options.install` and `winget_options.upgrade` lists pass one argument per token, subject to the [supported options](scripts/winget-options.json). The default `winget_scope` is `"user"`; explicitly set it to `"machine"` for an all-users installer. The adapter uses the declared scope for list, install and upgrade; command options cannot override it. Publish a new recipe revision to change these settings. A WinGet recipe needs no ZIP or launcher.
 
 **Mise never uninstalls the Windows app.** To stop syncing a personal selection, remove the declaration from the file shown by `mise tool`. Removing the actual app requires a separate manual `winget uninstall --id <vendor-id> --exact --source winget --scope user`. If the effective configuration still requests it, sync can reinstall it.
 

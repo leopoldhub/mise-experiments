@@ -8,6 +8,7 @@ $v2 = Join-Path $temp 'tool installs/2.0.0'
 $global:testApp = $null
 $global:testFail = $null
 $global:testFloating = $false
+$global:testScope = 'user'
 $global:testUpstream = '2.0.0'
 $global:lastArgs = @()
 $global:testMutations = @()
@@ -16,13 +17,13 @@ function winget.exe {
     $global:LASTEXITCODE = 0
     if ($args[$args.IndexOf('--id') + 1] -ne 'Test.VendorApp' -or
         $args[$args.IndexOf('--source') + 1] -ne 'winget' -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
+    if ($args -notcontains '--scope' -or $args[$args.IndexOf('--scope') + 1] -ne $global:testScope) { throw 'Incorrect WinGet scope' }
     if ($global:testFail -eq $verb) { $global:LASTEXITCODE = 1; return }
     if ($verb -eq 'list') {
         if (!$global:testApp) { $global:LASTEXITCODE = [int]0x8A150014; return }
         "Fixture App Test.VendorApp $global:testApp winget"
         return
     }
-    if ($args[$args.IndexOf('--scope') + 1] -ne 'user') { throw 'Missing user scope' }
     if ($verb -notin 'install', 'upgrade') { throw "Unexpected WinGet mutation: $verb" }
     $wantPin = -not $global:testFloating
     if (($args -contains '--version') -ne $wantPin) { throw 'Incorrect --version policy' }
@@ -96,6 +97,17 @@ try {
     Expect-Failure { Sync-Floating }
     Expect-Failure { & $adapter Uninstall -InstallPath $v2 }
     if ($global:testApp -ne '3.0.0') { throw 'App must be removed manually' }
+    $global:testFloating = $false
+    $global:testScope = 'machine'
+    $global:testApp = $null
+    $options = @{install=@('--custom','ADDLOCAL=ALL'); upgrade=@('--custom','ADDLOCAL=ALL')} | ConvertTo-Json -Compress
+    foreach ($pin in '1.0.0', '2.0.0') {
+        & $adapter -InstallPath $v2 -Id Test.VendorApp -Version $pin -Scope machine -OptionsJson $options
+        if ($global:testApp -ne $pin -or $global:lastArgs[-2] -ne '--custom' -or $global:lastArgs[-1] -ne 'ADDLOCAL=ALL') { throw 'Missing pinned version or MSI feature selection' }
+    }
+    $before = $global:testMutations.Count
+    & $adapter -InstallPath $v2 -Id Test.VendorApp -Version '1.0.0' -Scope machine -OptionsJson $options
+    if ($global:testMutations.Count -ne $before) { throw 'Machine-scope install attempted a downgrade' }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }

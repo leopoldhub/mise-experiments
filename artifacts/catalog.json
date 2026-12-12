@@ -8,5 +8,25 @@
         "winget_version": "latest"
       }
     ]
+  },
+  "tortoisesvn": {
+    "description": "TortoiseSVN with all MSI features, including the Subversion command-line tools",
+    "releases": [
+      {
+        "version": "1.14.9.29743",
+        "winget": "TortoiseSVN.TortoiseSVN",
+        "winget_options": {
+          "install": [
+            "--custom",
+            "ADDLOCAL=ALL"
+          ],
+          "upgrade": [
+            "--custom",
+            "ADDLOCAL=ALL"
+          ]
+        },
+        "winget_scope": "machine"
+      }
+    ]
   }
 }
