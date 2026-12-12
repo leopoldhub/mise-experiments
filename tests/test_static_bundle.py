@@ -36,6 +36,6 @@ class StaticBundleTest(unittest.TestCase):
                 for path in ('common.toml', 'profiles/dev.toml', 'user-environment.json', 'metadata.lua',
                              'hooks/backend_install.lua', 'lib/catalog.lua', 'lib/winget.lua',
                              'scripts/winget-app.ps1', 'scripts/winget-options.json', 'scripts/apply-selected.ps1',
-                             'scripts/apply-user-environment.ps1', 'scripts/sync-workstation.cmd', 'scripts/sync-workstation.ps1'):
+                             'scripts/apply-user-environment.ps1', 'scripts/register-startup-sync.ps1', 'scripts/sync-workstation.cmd', 'scripts/sync-workstation.ps1'):
                     self.assertIn(path, archive.getnames())
                 self.assertNotIn('scripts/build-release.py', archive.getnames())

@@ -5,7 +5,7 @@ Le [catalogue](../../artifacts/catalog.json) indique la version de chaque paquet
 | Identifiant | Sélection | Commande, identifiant fournisseur ou effet |
 | --- | --- | --- |
 | `antenia:claude-desktop` | Commune | Microsoft Store `9P6K58THS811`, pour l’utilisateur |
-| `antenia:leohub` | Commune | `leohub list`, `leohub join PROFIL`, `leohub leave` |
+| `antenia:leohub` | Commune | `leohub list`, `leohub join PROFIL`, `leohub leave`, `leohub update` |
 | `antenia:git` | dev | `Git.Git`, portée automatique |
 | `antenia:heidisql` | dev | `HeidiSQL.HeidiSQL`, portée automatique |
 | `antenia:https` | dev | `leohub-https.cmd apply` ; autorité de certification locale, magasins de certificats et connecteurs Tomcat |

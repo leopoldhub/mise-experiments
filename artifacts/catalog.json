@@ -85,11 +85,15 @@
     ]
   },
   "leohub": {
-    "description": "List, join, and leave workstation profiles through mise",
+    "description": "Manage workstation profiles and update the enrolled workstation",
     "releases": [
       {
         "sha256": "389686941b32845adf61c60a225d575828b9497726918eed2b73d28d3b90937b",
         "version": "1.0.0"
+      },
+      {
+        "sha256": "562b49fdaeceb9b17f590ac780178cfea8f84a38659c41dbc0b694e29ebe7480",
+        "version": "1.1.0"
       }
     ]
   },

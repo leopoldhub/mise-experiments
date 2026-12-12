@@ -1,29 +1,24 @@
 # Synchroniser un poste
 
-Mettre à jour le dépôt et les outils, puis vérifier le profil actif :
+## À la demande
 
-```powershell
-Set-Location $HOME
-mise bootstrap --update --yes
-mise exec -- leohub list
-mise ls --current
+Dans CMD ou PowerShell :
+
+```bat
+leohub update
 ```
 
-Mise retrouve le dépôt et le profil dans le fragment d’inscription. Si le profil n’existe plus, le poste revient aux outils communs.
+La commande met à jour mise, récupère le dépôt, puis applique le profil et les outils sélectionnés. Vérifier les versions actives avec `mise ls --current`.
 
-## Planifier une mise à jour toutes les heures
+## À l’ouverture de session Windows
 
-Enregistrer la tâche sous le compte inscrit. Le script suppose que le dépôt se trouve dans le sous-répertoire `leohub` de la configuration mise. Prérequis : `mise.exe` dans le `PATH`, accès Git en lecture sans invite et autorisation d’exécuter les scripts PowerShell du dépôt.
+L’inscription crée une tâche pour le compte inscrit si elle n’existe pas. Elle lance la même mise à jour à chaque ouverture de session. Le compte doit pouvoir lire le dépôt Git sans invite et exécuter les scripts PowerShell.
+
+Pour vérifier le résultat de la dernière exécution depuis PowerShell :
 
 ```powershell
-$configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
-$sync = (Resolve-Path (Join-Path $configDir 'leohub\scripts\sync-workstation.cmd')).Path
-$action = New-ScheduledTaskAction -Execute $env:ComSpec -Argument ('/d /c ""{0}""' -f $sync)
-$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Hours 1)
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'LeoHub workstation sync' -Action $action -Trigger $trigger -Settings $settings
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+Get-ScheduledTaskInfo -TaskName "LeoHub workstation sync ($sid)"
 ```
 
-Vérifier la première exécution avec `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'`. Un résultat `LastTaskResult` égal à `0` indique un succès. Si une tâche existante appelle directement `mise bootstrap`, remplacer son action par l’appel à `sync-workstation.cmd`.
-
-Le [script planifié](../../scripts/sync-workstation.ps1) met à jour mise avant de lancer la synchronisation : il utilise WinGet (`jdx.mise`) pour une installation WinGet et `mise self-update` pour un exécutable autonome. En cas d’échec ou d’absence de connexion, la tâche réessaie à l’échéance suivante.
+Après une exécution réussie, `LastTaskResult` vaut `0`.

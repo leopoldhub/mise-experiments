@@ -1,6 +1,6 @@
 name = "leohub"
-version = "1.0.0"
-description = "List, join, and leave workstation profiles through mise"
+version = "1.1.0"
+description = "Manage workstation profiles and update the enrolled workstation"
 tools = ["python@3.14"]
 python_console = "leohub.py"
 files = []

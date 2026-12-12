@@ -1,4 +1,4 @@
-"""Manage the profile of an enrolled LeoHub workstation."""
+"""Manage profiles and updates for an enrolled LeoHub workstation."""
 
 import argparse
 import json
@@ -22,7 +22,7 @@ def enrollment():
     settings = tomllib.loads(text).get('vars', {})
     if not all(settings.get(key) for key in ('leohub_checkout', 'leohub_origin')):
         raise ValueError(f'Missing checkout or origin in {fragment}. Re-run the mise enrollment command.')
-    return settings
+    return config, settings
 
 
 def main():
@@ -32,13 +32,19 @@ def main():
     join = commands.add_parser('join', help='select a workstation profile')
     join.add_argument('profile', metavar='PROFILE')
     commands.add_parser('leave', help='return to common defaults without a profile')
+    commands.add_parser('update', help='update mise and sync the enrolled workstation')
     args = cli.parse_args()
 
-    settings = enrollment()
+    config, settings = enrollment()
     checkout = Path(settings['leohub_checkout'])
     current = settings.get('leohub_profile', '')
     if not checkout.is_dir():
         raise ValueError(f'Enrollment checkout not found: {checkout}')
+    if args.command == 'update':
+        script = checkout / 'scripts' / 'sync-workstation.ps1'
+        subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', str(script),
+                        '-ConfigDir', str(config)], cwd=Path.home(), check=True)
+        return 0
     profiles = sorted(p.stem for p in (checkout / 'profiles').glob('*.toml')
                       if p.is_file() and re.fullmatch(r'[a-z0-9][a-z0-9-]*', p.stem))
     if args.command == 'list':

@@ -42,6 +42,7 @@ variants = [{ default = true, target = {{ target | json_encode() }} }]
 [bootstrap.hooks]
 pre-tools = [
 {% if os() == "windows" %}    {{ ('powershell.exe -NoProfile -NonInteractive -File "' ~ vars.leohub_checkout ~ '/scripts/apply-user-environment.ps1"') | json_encode() }},
+    {{ ('powershell.exe -NoProfile -NonInteractive -File "' ~ vars.leohub_checkout ~ '/scripts/register-startup-sync.ps1" -ConfigDir "' ~ mise_config_dir ~ '"') | json_encode() }},
 {% endif %}    "mise plugins install --yes vfox-backend:antenia",
 ]
 post-tools = [

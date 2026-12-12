@@ -5,6 +5,7 @@ Des répertoires mise distincts isolent la configuration, le catalogue et les ou
 Dans une nouvelle fenêtre PowerShell, définir les répertoires avant l’inscription :
 
 ```powershell
+$env:LEOHUB_SKIP_STARTUP_SYNC = '1'
 $env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config-test'
 $env:MISE_DATA_DIR   = Join-Path $env:MISE_CONFIG_DIR 'data'
 $env:MISE_CACHE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'cache'
@@ -13,4 +14,4 @@ mise -C $HOME bootstrap --from https://github.com/leopoldhub/mise-experiments.gi
 mise config ls
 ```
 
-Rediriger aussi `MISE_PLUGINS_DIR` si cette variable est définie. Éviter `#` dans les chemins : mise l’interprète comme une référence Git dans l’adresse d’une extension. Avant d’appliquer un profil, vérifier que `mise config ls` mentionne le fragment du répertoire de test. Conserver les mêmes variables pour les sessions suivantes. Ne pas enregistrer de tâche planifiée pour cet environnement.
+Rediriger aussi `MISE_PLUGINS_DIR` si cette variable est définie. Éviter `#` dans les chemins : mise l’interprète comme une référence Git dans l’adresse d’une extension. Avant d’appliquer un profil, vérifier que `mise config ls` mentionne le fragment du répertoire de test. Conserver les mêmes variables pour les sessions suivantes. Conserver aussi `LEOHUB_SKIP_STARTUP_SYNC=1` pour ne pas enregistrer cet environnement au démarrage.

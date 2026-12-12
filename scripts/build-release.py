@@ -119,7 +119,7 @@ def bundle_static_site(output, catalog):
 
     runtime = ['common.toml', 'defaults.toml.tera', 'metadata.lua', 'user-environment.json',
                'scripts/apply-selected.ps1', 'scripts/apply-user-environment.ps1',
-               'scripts/sync-workstation.cmd', 'scripts/sync-workstation.ps1',
+               'scripts/register-startup-sync.ps1', 'scripts/sync-workstation.cmd', 'scripts/sync-workstation.ps1',
                'scripts/winget-app.ps1', 'scripts/winget-options.json']
     for pattern in ('profiles/*.toml', 'hooks/*.lua', 'lib/*.lua'):
         runtime.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern)

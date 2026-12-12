@@ -1,6 +1,6 @@
+param([string]$ConfigDir = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
-$checkout = Split-Path -Parent $PSScriptRoot
-$env:MISE_CONFIG_DIR = Split-Path -Parent $checkout
+$env:MISE_CONFIG_DIR = $ConfigDir
 Set-Location -LiteralPath $HOME
 
 # Inspect the executable on PATH, not whether some other copy is in WinGet.
