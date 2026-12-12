@@ -31,14 +31,43 @@ foreach ($operation in $options.PSObject.Properties) {
 }
 $common = @('--id', $Id, '--exact', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
+# The MSI's DisplayVersion can differ from its four-part release number. Its
+# registered DisplayName contains the full version (including the build).
+function Get-TortoiseSvnVersion([string]$DisplayName, [string]$QueryScope, [string]$Reported) {
+    $namePattern = '^TortoiseSVN\s+([0-9]+(?:\.[0-9]+){3})\s+\((?:32|64) bit\)$'
+    if ($DisplayName.Trim() -match $namePattern) { return $Matches[1] }
+
+    # WinGet may truncate or omit the version from the name column. Check the
+    # Windows registration in the same scope instead of guessing from the bound.
+    $hive = if ($QueryScope -eq 'machine') { 'HKLM:' } else { 'HKCU:' }
+    $versions = @(foreach ($software in 'SOFTWARE', 'SOFTWARE\WOW6432Node') {
+        $root = "${hive}\$software\Microsoft\Windows\CurrentVersion\Uninstall"
+        if (Test-Path -LiteralPath $root) {
+            foreach ($app in (Get-ItemProperty -Path "$root\*")) {
+                if ($app.PSObject.Properties['DisplayName'] -and $app.DisplayName -match $namePattern) { $Matches[1] }
+            }
+        }
+    })
+    $distinct = @($versions | Sort-Object -Unique)
+    if ($distinct.Count -eq 1) { return $distinct[0] }
+    throw "WinGet reports '$Reported' for $Id; could not verify a unique installed build in $hive. Leaving it unchanged."
+}
+
 function Get-InstalledVersion([string]$QueryScope) {
     $lines = & winget.exe list @common --scope $QueryScope
     if ($LASTEXITCODE -eq $notFound) { return $null }
     if ($LASTEXITCODE -ne 0) { throw "winget list $Id failed ($LASTEXITCODE): $lines" }
     # Match the exact ID column, independent of display name and localized headers.
-    $pattern = '(?:^|\s)' + [regex]::Escape($Id) + '\s+(\S+)'
+    $pattern = '(?:^|\s)' + [regex]::Escape($Id) + '\s+(?<version>(?:[<>]\s*)?\S+)'
     $versions = @(foreach ($line in $lines) {
-        if ($line -match $pattern) { $Matches[1] }
+        $row = [regex]::Match($line, $pattern, 'IgnoreCase')
+        if (-not $row.Success) { continue }
+        $reported = $row.Groups['version'].Value
+        if ($Id -eq 'TortoiseSVN.TortoiseSVN' -and $reported -match '^[<>]') {
+            Get-TortoiseSvnVersion $line.Substring(0, $row.Index) $QueryScope $reported
+        } else {
+            $reported
+        }
     })
     if ($versions.Count -ne 1) { throw "Cannot identify one installed version of $Id; leaving it alone" }
     return $versions[0]

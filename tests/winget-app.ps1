@@ -9,6 +9,9 @@ $global:testApp = $null
 $global:testFail = $null
 $global:testFloating = $false
 $global:testScope = 'user'
+$global:testId = 'Test.VendorApp'
+$global:testDisplayName = 'Fixture App'
+$global:testReportedVersion = $null
 $global:testElevates = $false
 $global:testUpstream = '2.0.0'
 $global:lastArgs = @()
@@ -16,7 +19,7 @@ $global:testMutations = @()
 function winget.exe {
     $verb = $args[0]
     $global:LASTEXITCODE = 0
-    if ($args[$args.IndexOf('--id') + 1] -ne 'Test.VendorApp' -or
+    if ($args[$args.IndexOf('--id') + 1] -ne $global:testId -or
         $args[$args.IndexOf('--source') + 1] -ne 'winget' -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
     if ($args -notcontains '--scope') { throw 'Missing WinGet scope' }
     $queryScope = $args[$args.IndexOf('--scope') + 1]
@@ -29,7 +32,8 @@ function winget.exe {
     if ($global:testFail -eq $verb) { $global:LASTEXITCODE = 1; return }
     if ($verb -eq 'list') {
         if (!$global:testApp) { $global:LASTEXITCODE = [int]0x8A150014; return }
-        "Fixture App Test.VendorApp $global:testApp winget"
+        $reported = if ($global:testReportedVersion) { $global:testReportedVersion } else { $global:testApp }
+        "$global:testDisplayName  $global:testId  $reported  winget"
         return
     }
     if ($verb -notin 'install', 'upgrade') { throw "Unexpected WinGet mutation: $verb" }
@@ -128,6 +132,45 @@ try {
     & $adapter -InstallPath $v1 -Id Test.VendorApp -Version latest -Scope auto
     & $adapter -InstallPath $v1 -Id Test.VendorApp -Version latest -Scope auto
     if ($global:testApp -ne '4.0.0' -or ($global:testMutations -join ',') -ne 'install,upgrade') { throw 'Machine registration not reused' }
+    # WinGet can show a mapped bound and an available update, even immediately
+    # after installing the exact MSI we asked for. Neither is the installed build.
+    $global:testElevates = $false
+    $global:testFloating = $false
+    $global:testId = 'TortoiseSVN.TortoiseSVN'
+    $global:testApp = $null
+    $global:testMutations = @()
+    $global:testReportedVersion = '< 1.15.0.29830  1.15.0.29830'
+    $global:testDisplayName = 'TortoiseSVN 1.14.9.29743 (64 bit)'
+    function Sync-Svn { & $adapter -InstallPath $v2 -Id $global:testId -Version '1.14.9.29743' -Scope machine }
+    Sync-Svn
+    Sync-Svn
+    $receipt = Get-Content -Raw -LiteralPath (Join-Path $v2 'winget.json') | ConvertFrom-Json
+    if ($receipt.installed_version -ne '1.14.9.29743' -or ($global:testMutations -join ',') -ne 'install') { throw 'MSI build was not verified after install' }
+    $global:testReportedVersion = '> 1.15.0.29830'
+    $global:testDisplayName = 'TortoiseSVN 1.15.1.30000 (64 bit)'
+    Sync-Svn
+    if (($global:testMutations -join ',') -ne 'install') { throw 'Newer MSI was changed' }
+    & {
+        # Exercise the registry fallback without touching a Windows registry.
+        function Test-Path([string]$LiteralPath) {
+            if ($LiteralPath -like 'HKLM:*') { return $true }
+            return Microsoft.PowerShell.Management\Test-Path -LiteralPath $LiteralPath
+        }
+        function Get-ItemProperty([string]$Path) {
+            if ($Path -notlike 'HKLM:*\Uninstall\*') { throw "Unexpected registry lookup: $Path" }
+            foreach ($name in $global:testRegistrations) { [pscustomobject]@{DisplayName=$name} }
+        }
+        $global:testDisplayName = 'TortoiseSVN'
+        $global:testRegistrations = @('Unrelated app', 'TortoiseSVN 1.14.9.29743 (64 bit)')
+        Sync-Svn
+        $receipt = Get-Content -Raw -LiteralPath (Join-Path $v2 'winget.json') | ConvertFrom-Json
+        if ($receipt.installed_version -ne '1.14.9.29743') { throw 'Incorrect registry fallback' }
+        $global:testRegistrations += 'TortoiseSVN 1.14.8.29723 (32 bit)'
+        Expect-Failure { Sync-Svn }
+        $global:testRegistrations = @()
+        Expect-Failure { Sync-Svn }
+        if (($global:testMutations -join ',') -ne 'install') { throw 'Ambiguous registration triggered a mutation' }
+    }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }
