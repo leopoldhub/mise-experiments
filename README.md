@@ -20,6 +20,18 @@ mise ls --current
 
 Substitute `developer` or `po` for `qa`. Use your authenticated Git URL for a private repo. `--adopt` makes the checkout the user's **global mise configuration**; use a fresh mise config directory for this experiment. `--save-env` remembers the role locally. Current mise can install missing Git via the host package manager before cloning. A private repo still needs working Git credentials.
 
+### Test alongside an existing global config
+
+If `--adopt` reports that `~/.config/mise` already exists and is not a Git checkout with an origin, adoption stopped before installing anything. For an experiment, use a separate config directory in the current PowerShell session:
+
+```powershell
+$env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config'
+mise -E qa bootstrap --adopt https://github.com/leopoldhub/mise-experiments.git --save-env --yes
+mise ls --current
+```
+
+Keep this variable set for the verification and update commands below. The QA tools and your personal tools share mise's install store, but their configurations are not merged. Close this PowerShell window to return to your usual config. To resume QA testing in a new window, set the same variable again; the checkout and saved role are already there. A scheduled update for this isolated setup must set the same variable before running mise.
+
 ## Verify the QA installation
 
 Run these from an ordinary PowerShell window; `mise exec` does not require shell activation:
