@@ -9,19 +9,6 @@
 3. Vérifier la virtualisation matérielle et les [prérequis WSL de Docker](https://docs.docker.com/desktop/features/wsl/). Mettre WSL à jour avec `wsl --update` si nécessaire.
 4. Installer Docker avec `mise use -g antenia:docker-desktop`. Lancer Docker Desktop depuis le menu Démarrer, puis vérifier la connexion au serveur avec `docker version`.
 
-## Vérifier HTTPS dans Tomcat
-
-**Réserver `C:\SSL` à LeoHub : en l’absence de `C:\SSL\.generated`, la configuration HTTPS vide ce dossier.** Le profil `dev` fournit les prérequis. Le compte inscrit doit pouvoir modifier les fichiers `conf/server.xml` des instances Tomcat concernées.
-
-Réappliquer la configuration et vérifier les options Java :
-
-```powershell
-mise exec -- leohub-https.cmd apply
-[Environment]::GetEnvironmentVariable('JAVA_TOOL_OPTIONS', 'User')
-```
-
-La valeur attendue contient `C:\SSL\java-trust.jks`. Rouvrir le terminal ou l’environnement de développement, redémarrer une instance Tomcat et tester `curl.exe -I https://localhost:8443/`. Une seule instance peut écouter sur les ports 8080 et 8443 à la fois. Pour Tomcat 10.1 (Java 11 minimum), sélectionner le JDK 17 ou 25 plutôt que Java 8. Vérification du JDK 17 : `mise exec java@temurin-17 -- java -version`.
-
 ## Libérer un port TCP local
 
 ```powershell

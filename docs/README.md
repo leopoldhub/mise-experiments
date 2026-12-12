@@ -9,7 +9,7 @@
 - [Changer de profil, installer un outil facultatif ou fixer sa version dans un projet](how-to/manage-tools.md)
 - [Synchroniser un poste à la demande ou à l’ouverture de session](how-to/sync.md)
 - [Tester une inscription séparée](how-to/test-enrollment.md)
-- [Activer WSL pour Docker, vérifier HTTPS dans Tomcat, libérer un port ou modifier les mots de passe enregistrés dans HeidiSQL](how-to/windows-tools.md)
+- [Activer WSL pour Docker, libérer un port ou modifier les mots de passe enregistrés dans HeidiSQL](how-to/windows-tools.md)
 - [Construire, vérifier et publier un paquet](how-to/publish.md)
 
 ## Référence
