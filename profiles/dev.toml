@@ -9,6 +9,3 @@ claude = "latest"
 "leohub:git" = { version = "latest", os = ["windows"] }
 "leohub:tortoisesvn" = { version = "1.14.9.29743", os = ["windows"] }
 "leohub:https" = { version = "1.0.2", os = ["windows"], depends = ["java", "mkcert", "tomcat"] }
-"leohub:claude-desktop" = { version = "latest", os = ["windows"] }
-"leohub:wsl" = { version = "1.0.0", os = ["windows"] }
-"leohub:docker-desktop" = { version = "latest", os = ["windows"], depends = ["leohub:wsl"] }

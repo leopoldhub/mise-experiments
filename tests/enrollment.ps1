@@ -29,7 +29,9 @@ try {
     Git-Checked clone --quiet --no-local $root $repo
     # The test isolates mise's directories, but not the Windows account running it.
     [IO.File]::WriteAllText((Join-Path $repo 'user-environment.json'), '{}')
-    Git-Checked -C $repo add user-environment.json
+    # Keep shared-tool loading testable without installing real desktop apps.
+    [IO.File]::WriteAllText((Join-Path $repo 'common.toml'), "[env]`nLEOHUB_COMMON_TEST = 'loaded'`n")
+    Git-Checked -C $repo add user-environment.json common.toml
     Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit --allow-empty -qm 'Isolate account settings'
     Git-Checked -C $config init --quiet
     $personal = Join-Path $config 'config.toml'
@@ -50,7 +52,9 @@ try {
         if (-not $refused -or [IO.File]::ReadAllText($baseline) -cne $unrelated) { throw 'Overwrote a personal fragment' }
         [IO.File]::Delete($baseline)
         Enroll
-        if ((Get-Content -Raw $baseline) -match '(?m)^include\s*=') { throw 'Base enrollment selected a profile' }
+        $baseText = Get-Content -Raw $baseline
+        if ($baseText -notmatch 'common\.toml' -or $baseText -match '(?m)^# Profile:') { throw 'Base enrollment must load only common defaults' }
+        if ((mise env --json | ConvertFrom-Json).LEOHUB_COMMON_TEST -ne 'loaded') { throw 'Common settings are missing' }
         Update-Enrollment
         # All package/profile fixtures live in this disposable repo, never in the published catalog.
         $fixture = Join-Path $repo 'packages/fixture'
@@ -70,6 +74,7 @@ files = ["input.txt"]
         Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit -qm fixtures
         Enroll 'test-profile'
         $first = [IO.File]::ReadAllText($baseline)
+        if ((mise env --json | ConvertFrom-Json).LEOHUB_COMMON_TEST -ne 'loaded') { throw 'Profile enrollment lost common settings' }
         $refused = $false
         try { Enroll 'missing-profile' } catch { $refused = $true }
         if (-not $refused -or [IO.File]::ReadAllText($baseline) -cne $first) { throw 'Invalid profile changed enrollment' }

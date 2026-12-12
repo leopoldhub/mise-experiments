@@ -16,8 +16,12 @@
 # Managed by LeoHub enrollment.
 {% if profile -%}
 # Profile: {{ profile }}
-include = [{{ profile_file | json_encode() }}]
-{% endif %}
+{% endif -%}
+include = [
+    {{ [vars.leohub_checkout, "common.toml"] | join_path | json_encode() }},
+{% if profile %}    {{ profile_file | json_encode() }},
+{% endif %}]
+
 # Persist the enrollment inputs so ordinary global bootstrap can refresh this file.
 [vars]
 leohub_checkout = {{ vars.leohub_checkout | json_encode() }}

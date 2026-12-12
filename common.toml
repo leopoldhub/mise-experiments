@@ -1,0 +1,2 @@
+[tools]
+"leohub:claude-desktop" = { version = "latest", os = ["windows"] }

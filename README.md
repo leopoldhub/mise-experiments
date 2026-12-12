@@ -15,13 +15,20 @@ The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26, Maven 3.10, Apac
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
-`--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; enrollment without a profile registers the backend only. To assign defaults later, add `profiles/<name>.toml` with the required mise declarations and enroll with `mise -E <name> bootstrap ...`. The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
+`--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; enrollment without a profile still loads the [common tools](common.toml). To assign defaults later, add `profiles/<name>.toml` with the required mise declarations and enroll with `mise -E <name> bootstrap ...`. The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the common tools first, then the selected profile, if any. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
 
-The dev profile also selects Claude Code (`claude@latest`) through mise. On Windows, WinGet installs and updates [Claude Desktop](https://apps.microsoft.com/detail/9p6k58ths811) for the enrolled user from the `msstore` source.
+The dev profile also selects Claude Code (`claude@latest`) through mise. For every Windows enrollment, including those without a named profile, WinGet installs and updates [Claude Desktop](https://apps.microsoft.com/detail/9p6k58ths811) for the enrolled user from the `msstore` source.
 
-### WSL and Docker Desktop
+### Optional: WSL and Docker Desktop
 
-On Windows the `dev` profile enables WSL for Docker's WSL 2 backend, then installs Docker Desktop through WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package runs `wsl.exe --install --no-distribution` on install and sync. Windows checks for missing prerequisites; no Ubuntu or other user distribution is requested. There is no shutdown, unregister, disable, or uninstall action. Dropping the profile or pruning the mise tool leaves WSL and existing distributions in place.
+Neither tool is selected by default. To enable WSL on Windows, and optionally install Docker Desktop with the WSL 2 backend, run these in order (skip the first command if WSL 2 is already set up):
+
+```powershell
+mise use -g leohub:wsl@1.0.0
+mise use -g leohub:docker-desktop@latest
+```
+
+Docker Desktop uses WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package runs `wsl.exe --install --no-distribution` on install and sync. Windows checks for missing prerequisites; no Ubuntu or other user distribution is requested. There is no shutdown, unregister, disable, or uninstall action. Dropping the profile or pruning the mise tool leaves WSL and existing distributions in place.
 
 Windows may request elevation. If activation reports a pending reboot, restart Windows yourself, then rerun `mise bootstrap --update --yes`. Docker Desktop needs hardware virtualization and [WSL 2.1.5 or later](https://docs.docker.com/desktop/features/wsl/); on an older WSL installation, run `wsl --update`. Start Docker Desktop from Start, then use `wsl --version` and `docker version` to check the WSL runtime and Docker client/server.
 
