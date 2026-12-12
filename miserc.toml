@@ -1,7 +1,3 @@
 [env_sets]
 developer = ["digest"]
 qa = ["digest", "verify"]
-
-# Optional selections: include every environment needed to run the named CLI.
-leohub-digest = ["digest"]
-leohub-verify = ["digest", "verify"]

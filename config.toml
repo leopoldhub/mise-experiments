@@ -1,7 +1,12 @@
 [dotfiles]
 "~/.config/leohub/workstation.json" = { source = "workstation.json", mode = "copy" }
 
-[vars]
-# mise_config_dir is the local Git checkout. Encode URL-reserved path characters
-# before passing the path to the HTTP backend as a file: URL.
-release_url = '''file:{{ mise_config_dir | replace(from="\\", to="/") | replace(from="%", to="%25") | replace(from="#", to="%23") | replace(from="?", to="%3F") }}/releases'''
+[plugins]
+"vfox-backend:leohub" = "{{ mise_config_dir }}"
+
+# Register the catalog even for PO, whose profile installs no company tools.
+[bootstrap.hooks]
+pre-tools = "mise plugins install --yes vfox-backend:leohub"
+
+[settings.write_targets]
+tools = "{{ config_source | dirname }}/config.local.toml"

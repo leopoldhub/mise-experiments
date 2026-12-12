@@ -1,9 +1,3 @@
 [tools]
 node = "26"
-
-[tools."http:leohub-digest"]
-version = "1.1.0"
-depends = ["node"]
-url = "{{ vars.release_url }}/leohub-digest-{{ version }}.zip"
-checksum = "sha256:18a30e2be8414a055a36c853d9ac0031fe140e53f81ba3bce23541d4350de86d"
-bin_path = "bin"
+"leohub:digest" = { version = "1.1.0", depends = ["node"] }
