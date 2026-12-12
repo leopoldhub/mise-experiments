@@ -1,6 +1,6 @@
 {
   "name": "@leohub/uuid",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Generate a version 4 UUID for test data",
   "private": true,
   "type": "module",
@@ -9,24 +9,5 @@
   },
   "scripts": {
     "start": "node src/main.js"
-  },
-  "leohub": {
-    "command": "leohub-uuid",
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "run": [
-      "mise",
-      "exec",
-      "node@26",
-      "--",
-      "npm",
-      "--silent",
-      "--prefix",
-      "{app}",
-      "start",
-      "--"
-    ]
   }
 }

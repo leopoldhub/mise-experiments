@@ -1,6 +1,6 @@
 {
   "name": "@leohub/csv-summary",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Count CSV records by column value, including quoted and multiline fields",
   "private": true,
   "type": "module",
@@ -9,38 +9,6 @@
   },
   "scripts": {
     "start": "node src/main.js"
-  },
-  "leohub": {
-    "command": "leohub-csv-summary",
-    "files": [
-      "package.json",
-      "src",
-      "node_modules"
-    ],
-    "run": [
-      "mise",
-      "exec",
-      "node@26",
-      "--",
-      "npm",
-      "--silent",
-      "--prefix",
-      "{app}",
-      "start",
-      "--"
-    ],
-    "build": [
-      "mise",
-      "exec",
-      "node@26",
-      "--",
-      "npm",
-      "ci",
-      "--omit=dev",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund"
-    ]
   },
   "dependencies": {
     "csv-parse": "6.1.0"

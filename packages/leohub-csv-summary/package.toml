@@ -1,0 +1,7 @@
+name = "csv-summary"
+version = "1.0.1"
+description = "Count CSV records by column value, including quoted and multiline fields"
+tools = ["node@26"]
+run = "npm start"
+build = "npm ci --omit=dev --ignore-scripts --no-audit --no-fund"
+files = ["package.json", "src", "node_modules"]

@@ -1,4 +1,4 @@
-"""Publish one package from its package.json. Run on a Node 26 build host."""
+"""Publish one package from its package.toml. Requires Python 3.11+ and mise."""
 
 import argparse
 import hashlib
@@ -6,28 +6,45 @@ import io
 import json
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / 'artifacts'
 
 
-def launcher(argv):
-    # Manifest arguments are literal tokens, not cmd.exe source. Only {app}
-    # expands at runtime. Reject shell syntax rather than guessing how to quote it.
-    tokens = []
-    for arg in argv:
-        if arg == '{app}':
-            tokens.append('"%~dp0..\\app"')
-        elif re.fullmatch(r'[A-Za-z0-9_./:@=-]+', arg):
-            tokens.append(arg)
-        else:
-            raise ValueError(f'Unsupported launcher argument: {arg!r}')
-    return ('@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
-            'set "LEOHUB_CALLER_CWD=%CD%"\r\n' + ' '.join(tokens) + ' %*\r\n').encode()
+def command(spec, key):
+    args = shlex.split(spec[key])
+    if not args:
+        raise ValueError(f'Empty {key} command')
+    # npm consumes the separator and passes subsequent arguments to scripts.start.
+    if key == 'run' and args == ['npm', 'start']:
+        args.append('--')
+    tools = spec.get('tools', [])
+    return ['mise', 'exec', *tools, '--', *args] if tools else args
+
+
+def launcher(spec):
+    args = command(spec, 'run')
+    for arg in args:
+        if not re.fullmatch(r'[A-Za-z0-9_./:@=-]+', arg):
+            raise ValueError(f'Unsupported token in Windows launcher: {arg!r}')
+    lines = [
+        '@echo off',
+        'setlocal DisableDelayedExpansion',
+        'set "LEOHUB_CALLER_CWD=%CD%"',
+        'set "npm_config_loglevel=silent"',
+        'pushd "%~dp0..\\app" || exit /b 1',
+        ' '.join(args) + ' %*',
+        'set "status=%ERRORLEVEL%"',
+        'popd',
+        'exit /b %status%',
+    ]
+    return ('\r\n'.join(lines) + '\r\n').encode()
 
 
 def zip_entry(archive, name, data):
@@ -43,9 +60,9 @@ def build(source, spec):
         app = Path(temp) / 'app'
         shutil.copytree(source, app, ignore=shutil.ignore_patterns('node_modules', '.git'))
         if 'build' in spec:
-            subprocess.run(spec['build'], cwd=app, check=True)
+            subprocess.run(command(spec, 'build'), cwd=app, check=True)
         with ZipFile(payload, 'w') as archive:
-            zip_entry(archive, f"bin/{spec['command']}.cmd", launcher(spec['run']))
+            zip_entry(archive, f"bin/leohub-{spec['name']}.cmd", launcher(spec))
             for item in spec['files']:
                 path = app / item
                 if not path.exists() or not path.resolve().is_relative_to(app):
@@ -58,15 +75,14 @@ def build(source, spec):
 
 
 def publish(source):
-    manifest = json.loads((source / 'package.json').read_text(encoding='utf-8'))
-    match = re.fullmatch(r'@leohub/([a-z0-9]+(?:-[a-z0-9]+)*)', manifest['name'])
-    version = manifest['version']
-    if not match or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', version):
-        raise ValueError('Expected @leohub/<name> and a numeric major.minor.patch version')
-    name = match[1]
-    spec = manifest['leohub']
-    if not re.fullmatch(r'[a-z0-9-]+', spec['command']) or not spec['run']:
-        raise ValueError('Expected a command name and a non-empty run argument list')
+    with (source / 'package.toml').open('rb') as manifest:
+        spec = tomllib.load(manifest)
+    name = spec['name']
+    version = spec['version']
+    if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
+        raise ValueError('Expected a lowercase tool name, e.g. csv-summary')
+    if not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', version):
+        raise ValueError('Expected a numeric major.minor.patch version')
     data = build(source, spec)
     checksum = hashlib.sha256(data).hexdigest()
     archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
@@ -77,7 +93,7 @@ def publish(source):
     previous = next((r for r in tool['releases'] if r['version'] == version), None)
     if (previous and previous != record) or (archive.exists() and archive.read_bytes() != data):
         raise ValueError(f'{name}@{version} already exists with different contents; bump the version')
-    tool['description'] = manifest['description']
+    tool['description'] = spec['description']
     if not previous:
         tool['releases'].append(record)
         tool['releases'].sort(key=lambda r: tuple(map(int, r['version'].split('.'))))

@@ -5,7 +5,7 @@ function verify() {
   const [file, expected, ...extra] = process.argv.slice(2);
   if (!file || !expected || extra.length) throw new Error('Usage: leohub-verify <file> <digest>');
   const input = resolve(process.env.LEOHUB_CALLER_CWD || process.env.INIT_CWD || process.cwd(), file);
-  const result = spawnSync('mise', ['exec', 'leohub:digest@1.2.0', '--', 'leohub-digest.cmd', input], {
+  const result = spawnSync('mise', ['exec', 'leohub:digest@1.2.1', '--', 'leohub-digest.cmd', input], {
     encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
   });
   if (result.error) throw result.error;

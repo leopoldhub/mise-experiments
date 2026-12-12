@@ -1,6 +1,6 @@
 {
   "name": "@leohub/verify",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Verify a file against an expected digest",
   "private": true,
   "type": "module",
@@ -9,24 +9,5 @@
   },
   "scripts": {
     "start": "node src/main.js"
-  },
-  "leohub": {
-    "command": "leohub-verify",
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "run": [
-      "mise",
-      "exec",
-      "node@26",
-      "--",
-      "npm",
-      "--silent",
-      "--prefix",
-      "{app}",
-      "start",
-      "--"
-    ]
   }
 }
