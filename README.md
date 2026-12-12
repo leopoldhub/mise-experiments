@@ -24,13 +24,13 @@ The dev profile also selects Claude Code (`claude@latest`) through mise. For eve
 Neither tool is selected by default. To enable WSL on Windows, and optionally install Docker Desktop with the WSL 2 backend, run these in order (skip the first command if WSL 2 and Ubuntu are already set up):
 
 ```powershell
-mise use -g leohub:wsl@1.1.1
+mise use -g leohub:wsl@1.1.2
 mise use -g leohub:docker-desktop@latest
 ```
 
-Docker Desktop uses WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package checks for the enrolled user's `Ubuntu` distribution. If Ubuntu is missing and `wsl --version` fails, it requests elevation for `wsl.exe --install --no-distribution` first. Once the platform is available it runs `wsl.exe --install --distribution Ubuntu --no-launch` as the enrolled user. Approve the UAC prompt or have an administrator perform the platform-only step separately. Start it yourself with `wsl -d Ubuntu` to complete first-run setup. Later syncs leave an existing Ubuntu installation alone. There is no shutdown, unregister, disable, or uninstall action. Dropping the profile or pruning the mise tool leaves WSL and existing distributions in place.
+Docker Desktop uses WinGet (`Docker.DockerDesktop`, machine scope, latest applicable vendor release). The WSL package checks for the enrolled user's `Ubuntu` distribution. If Ubuntu is missing and `wsl --version` fails, it requests elevation for `wsl.exe --install --no-distribution` first. Once the platform is available it runs `wsl.exe --install --distribution Ubuntu --no-launch` as the enrolled user. Approve the UAC prompt or have an administrator perform the platform-only step separately. LeoHub checks `wsl --list --all --quiet` so it also sees distributions being installed. If the Ubuntu Store app was installed but its distribution is not yet listed, open **Ubuntu** from Start once as the enrolled user to register it and complete setup. For an already registered distribution, use `wsl -d Ubuntu`. Later syncs leave an existing Ubuntu installation alone. There is no shutdown, unregister, disable, or uninstall action. Dropping the profile or pruning the mise tool leaves WSL and existing distributions in place.
 
-Windows may request elevation. If activation needs a restart before Ubuntu can be registered, restart Windows yourself, then repeat `mise use -g leohub:wsl@1.1.1`. Docker Desktop needs hardware virtualization and [WSL 2.1.5 or later](https://docs.docker.com/desktop/features/wsl/); on an older WSL installation, run `wsl --update`. Start Docker Desktop from Start, then use `wsl --version` and `docker version` to check the WSL runtime and Docker client/server.
+Windows may request elevation. If activation needs a restart before Ubuntu can be registered, restart Windows yourself, then repeat `mise use -g leohub:wsl@1.1.2`. Docker Desktop needs hardware virtualization and [WSL 2.1.5 or later](https://docs.docker.com/desktop/features/wsl/); on an older WSL installation, run `wsl --update`. Start Docker Desktop from Start, then use `wsl --version` and `docker version` to check the WSL runtime and Docker client/server.
 
 ### Development HTTPS (Windows `dev` profile)
 

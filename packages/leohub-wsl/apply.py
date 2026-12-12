@@ -6,17 +6,30 @@ import subprocess
 import sys
 
 
-def ubuntu_registered():
-    result = subprocess.run(['wsl.exe', '--list', '--quiet'], stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+def wsl_output(data):
+    # Older wsl.exe versions ignore WSL_UTF8 when output is redirected.
+    encoding = 'utf-16-le' if b'\x00' in data else 'utf-8-sig'
+    return data.decode(encoding, errors='replace').lstrip('\ufeff').strip()
+
+
+def list_ubuntu():
+    result = subprocess.run(['wsl.exe', '--list', '--all', '--quiet'], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             env={**os.environ, 'WSL_UTF8': '1'})
-    if result.returncode:
-        return False  # A fresh Windows install may not be able to list distributions yet.
-    output = result.stdout
-    # Older wsl.exe versions ignore WSL_UTF8 and emit UTF-16LE when redirected.
-    encoding = 'utf-16-le' if b'\x00' in output else 'utf-8-sig'
-    names = output.decode(encoding).lstrip('\ufeff').splitlines()
-    return any(name.strip().casefold() == 'ubuntu' for name in names)
+    names = wsl_output(result.stdout)
+    listed = result.returncode == 0 and any(name.strip().casefold() == 'ubuntu' for name in names.splitlines())
+    return listed, f'wsl --list --all --quiet (exit {result.returncode}): {names or wsl_output(result.stderr) or "(empty)"}'
+
+
+def ubuntu_app_installed():
+    # The legacy Ubuntu Store launcher registers its distro on first interactive launch.
+    # Match the exact unversioned package family for this user, not any Ubuntu release.
+    query = ("$ErrorActionPreference = 'Stop'; "
+             "Get-AppxPackage -Name CanonicalGroupLimited.Ubuntu | "
+             "Select-Object -ExpandProperty PackageFamilyName")
+    result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', query],
+                            stdout=subprocess.PIPE, check=True)
+    return b'canonicalgrouplimited.ubuntu_79rhkp1fndgsc' in result.stdout.lower().splitlines()
 
 
 def platform_ready():
@@ -31,7 +44,7 @@ def require_success(result):
 
 
 def apply():
-    if ubuntu_registered():
+    if list_ubuntu()[0]:
         return
     if not platform_ready():
         # Elevate the machine prerequisite only. Registering Ubuntu in that process
@@ -47,12 +60,22 @@ def apply():
         require_success(result)
         if not platform_ready():
             raise SystemExit('WSL is not ready after platform setup. Restart Windows, then retry installation.')
-        if ubuntu_registered():
+        if list_ubuntu()[0]:
             return
-    result = subprocess.run(['wsl.exe', '--install', '--distribution', 'Ubuntu', '--no-launch'])
+    if ubuntu_app_installed():
+        print('Ubuntu is installed for this user. Open Ubuntu from Start to complete first-run setup.')
+        return
+    result = subprocess.run(['wsl.exe', '--install', '--distribution', 'Ubuntu', '--no-launch'],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            env={**os.environ, 'WSL_UTF8': '1'})
+    output = wsl_output(result.stdout)
+    if output:
+        print(output, file=sys.stderr)
     require_success(result)
-    if not ubuntu_registered():
-        raise SystemExit('Ubuntu is not registered yet. If Windows requested a restart, restart and retry installation.')
+    listed, diagnostic = list_ubuntu()
+    if not listed and not ubuntu_app_installed():
+        raise SystemExit('WSL returned success, but Ubuntu is neither listed nor installed as a Store app '
+                         'for this user. If Windows requested a restart, restart before retrying.\n' + diagnostic)
 
 
 if __name__ == '__main__':
