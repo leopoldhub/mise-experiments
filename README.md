@@ -4,16 +4,18 @@
 
 ## Enroll or update
 
-Use mise 2026.12.6 or newer. On Windows, `winget install --id jdx.mise --exact` installs mise; open a new PowerShell window afterward. From your home directory:
+Enroll the company repository as the user's **main global mise configuration** (normally `$HOME\.config\mise`). Use mise 2026.12.6 or newer. On Windows, `winget install --id jdx.mise --exact` installs mise. Open a normal PowerShell session without a test `MISE_CONFIG_DIR` override.
+
+If the main directory already contains unrelated personal configuration, back it up and move it aside before adoption. Keep the backup until you have migrated the settings and tools you want. Mise can adopt an empty directory or reuse a checkout of this repository; it does not merge the previous config automatically.
+
+From your home directory:
 
 ```powershell
-# Use a separate directory if you already have a personal mise config:
-$env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config'
 $repo = 'https://github.com/leopoldhub/mise-experiments.git'
 mise -E po bootstrap --adopt $repo --update --save-env --yes
 ```
 
-Substitute `developer` or `qa` to choose that role. Omit the `MISE_CONFIG_DIR` assignment only if you intend to adopt the repo as your normal global configuration and its directory is fresh or already a checkout of this repo. In an isolated setup, set the same variable in each new shell before using the company config. Choose a checkout path without `#`: mise 2026.12.6 interprets it as a Git ref in a plugin source. Use your authenticated Git URL for a private deployment. Current mise can install missing Git via the host package manager before cloning.
+Substitute the assigned profile for `po` and use your authenticated Git URL for a private deployment. After adoption, place personal overrides in `config.local.toml` alongside the tracked company configuration. Current mise can install missing Git via the host package manager before cloning.
 
 | Example profile | Tools selected by default |
 | --- | --- |
@@ -22,6 +24,10 @@ Substitute `developer` or `qa` to choose that role. Omit the `MISE_CONFIG_DIR` a
 | `qa` | Developer tools plus `leohub:verify@1.3.1` |
 
 Every profile installs the backend from the adopted checkout and copies `workstation.json` to `~/.config/leohub/workstation.json`. That file chooses the sample digest algorithm (`sha256` or `sha512`).
+
+### Optional: test enrollment in isolation
+
+To try enrollment without changing your main configuration, set `$env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config'` in a dedicated PowerShell window before running the enrollment command. Closing that window drops the session override. The test checkout is separate from the main configuration; this isolates config selection, not the install store or files applied by bootstrap. Avoid `#` in the test path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
 
 ### Keep an enrolled workstation in sync
 
