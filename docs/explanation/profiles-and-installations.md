@@ -1,13 +1,9 @@
 # Pourquoi une application reste installée après avoir quitté un profil
 
-Un profil répond à une question : de quels outils a-t-on besoin pour travailler sur ce poste ? Pour y répondre, il n’est pas nécessaire de savoir qui a installé chaque logiciel. La distinction devient importante quand une personne change d’équipe.
+Un profil déclare les outils à installer. HeidiSQL, par exemple, peut déjà être présent sur le poste au moment de rejoindre `dev`. WinGet peut mettre à jour cette installation même si elle provient d’un autre projet. Quitter `dev` retire la demande du profil ; désinstaller HeidiSQL supprimerait aussi l’application utilisée par ce projet.
 
-Prenons HeidiSQL. Rejoindre `dev` sélectionne une recette Antenia. Si HeidiSQL est déjà installé dans une portée compatible, WinGet peut mettre à jour cette installation. Un autre projet peut aussi en avoir besoin. Si le profil était propriétaire de l’installation, quitter `dev` risquerait de supprimer un logiciel que l’utilisateur avait installé des années auparavant. LeoHub retire donc la sélection du profil et laisse l’application Windows en place.
+Les sélections personnelles restent dans `config.toml` et `config.local.toml`. Mise les lit après le fragment du profil dans `conf.d/`. Un changement de profil modifie ce fragment et laisse les fichiers personnels en place. Les versions fixées dans un projet restent propres au projet.
 
-Les choix personnels persistent pour une raison voisine. Lors de l’inscription, LeoHub écrit sous `conf.d/` un fragment qui inclut les outils communs et le profil sélectionné. Mise lit ensuite `config.toml` et `config.local.toml` de l’utilisateur. Changer de profil remplace les réglages gérés sans imposer de fusion Git à la configuration personnelle. Un projet peut fixer ses propres versions : deux collègues peuvent ainsi utiliser le même outil sans adopter le même profil.
+La version d’un paquet identifie son contenu. Pour `kill-port`, il s’agit d’une archive ZIP : une modification exige une nouvelle version, car mise peut réutiliser une copie déjà installée. Pour TortoiseSVN, il s’agit d’une recette WinGet : la recette `1.0.0` demande la version `1.14.9.29743` du logiciel.
 
-La version LeoHub désigne ce que fournit le paquet. Pour kill-port, elle identifie un ZIP que mise vérifie et extrait. Pour TortoiseSVN, elle identifie les instructions données à WinGet : mise peut afficher `1.0.0` pendant que Windows affiche `1.14.9`. Cette séparation permet à Antenia de changer une règle d’installation sans attendre une nouvelle version du logiciel tiers.
-
-Mise peut réutiliser un paquet déjà installé. Pour qu’un poste récupère une archive modifiée, son auteur doit lui attribuer un nouveau numéro de version.
-
-Les [décisions d’architecture](../adr/README.md) détaillent les autres solutions envisagées et les compromis retenus.
+[Décisions d’architecture](../adr/README.md)

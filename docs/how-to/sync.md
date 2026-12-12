@@ -1,6 +1,6 @@
 # Synchroniser un poste
 
-Depuis votre dossier personnel, récupérez les modifications du dépôt, appliquez les sélections globales, puis vérifiez le profil et les versions actives :
+Mettre à jour le dépôt et les outils, puis vérifier le profil actif :
 
 ```powershell
 Set-Location $HOME
@@ -13,7 +13,7 @@ Mise retrouve le dépôt et le profil dans le fragment d’inscription. Si le pr
 
 ## Planifier une mise à jour toutes les heures
 
-Enregistrez la tâche une fois avec le compte inscrit, pour un dépôt installé sous `leohub` dans le répertoire de configuration de mise. Ce compte doit trouver `mise.exe` dans son `PATH`, pouvoir lire le dépôt Git sans saisie interactive et avoir l’autorisation d’exécuter ses scripts PowerShell.
+Enregistrer la tâche sous le compte inscrit. Le script suppose que le dépôt se trouve dans le sous-répertoire `leohub` de la configuration mise. Prérequis : `mise.exe` dans le `PATH`, accès Git en lecture sans invite et autorisation d’exécuter les scripts PowerShell du dépôt.
 
 ```powershell
 $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
@@ -24,6 +24,6 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
 Register-ScheduledTask -TaskName 'LeoHub workstation sync' -Action $action -Trigger $trigger -Settings $settings
 ```
 
-Après la première exécution, lancez `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'` : `LastTaskResult` doit valoir `0`. Si votre tâche appelle déjà `sync-workstation.cmd`, elle utilisera la nouvelle version du script lors des mises à jour du dépôt. Si elle appelle directement `mise bootstrap`, remplacez son action par celle indiquée ci-dessus.
+Vérifier la première exécution avec `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'`. Un résultat `LastTaskResult` égal à `0` indique un succès. Si une tâche existante appelle directement `mise bootstrap`, remplacer son action par l’appel à `sync-workstation.cmd`.
 
 Le [script planifié](../../scripts/sync-workstation.ps1) met à jour mise avant de lancer la synchronisation : il utilise WinGet (`jdx.mise`) pour une installation WinGet et `mise self-update` pour un exécutable autonome. En cas d’échec ou d’absence de connexion, la tâche réessaie à l’échéance suivante.

@@ -1,10 +1,10 @@
 # Choisir un profil et des outils
 
-Utilisez votre compte Windows inscrit. Les exemples passent par `mise exec --` pour fonctionner même si les commandes des paquets ne sont pas dans le `PATH` de PowerShell. Si mise est activé dans votre terminal, vous pouvez appeler `leohub` ou `kill-port` directement.
+**Prérequis :** poste Windows inscrit. Avec mise activé dans PowerShell, les commandes `leohub` et `kill-port` peuvent être appelées sans `mise exec --`.
 
 ## Rejoindre ou quitter le profil de développement
 
-Avant de rejoindre `dev`, consultez le [contenu du profil et les effets de la configuration HTTPS](../reference/catalog.md). **Lors de sa première exécution, la configuration HTTPS vide `C:\SSL` si `C:\SSL\.generated` est absent.** Déplacez d’abord tout fichier que vous souhaitez conserver ailleurs. Certaines installations couvrent toute la machine et peuvent demander une autorisation administrateur.
+**La configuration HTTPS du profil `dev` vide `C:\SSL` si `C:\SSL\.generated` est absent.** Déplacer au préalable les fichiers à conserver. Certaines installations du [profil](../reference/catalog.md) demandent des droits administrateur.
 
 ```powershell
 mise exec -- leohub list
@@ -12,28 +12,31 @@ mise exec -- leohub join dev
 mise exec -- leohub list
 ```
 
-La dernière commande doit afficher `Current profile: dev`. Si un nouveau profil manque à la liste, [synchronisez le poste](sync.md). Sur un poste neuf, ajoutez `-E dev` avant `bootstrap` dans la [commande d’inscription](../tutorials/first-workstation.md) pour rejoindre le profil dès l’installation.
+Résultat attendu : `Current profile: dev`. Si un profil manque, [synchroniser le poste](sync.md). Pour rejoindre `dev` dès l’inscription, ajouter `-E dev` avant `bootstrap` dans la [commande d’inscription](../tutorials/first-workstation.md).
 
-Pour revenir aux outils communs, lancez `mise exec -- leohub leave`. Vos sélections personnelles et celles de vos projets restent actives. Quitter le profil ne désinstalle pas les applications et n’annule pas les modifications déjà apportées à Windows.
+Pour revenir aux outils communs : `mise exec -- leohub leave`. Les sélections personnelles et celles des projets restent actives. Les applications installées et les réglages Windows restent en place.
 
-## Installer un outil facultatif pour son compte
+## Installer un outil facultatif
 
-Depuis votre dossier personnel, lancez `mise search antenia:`. Pour choisir ShareX :
+Exemple pour ShareX, depuis le dossier personnel :
 
 ```powershell
+mise search antenia:
 mise use -g antenia:sharex
 mise tool antenia:sharex
 winget list --id ShareX.ShareX --exact
 ```
 
-La deuxième commande indique la sélection de mise ; la troisième indique la version de l’application installée. Pour Bruno, utilisez `antenia:bruno` et `Bruno.Bruno`. Pour remplacer un réglage du profil, écrivez votre choix dans `config.local.toml` du répertoire de configuration de mise. Ne modifiez pas le fragment généré. Pour arrêter la synchronisation d’une application facultative, retirez votre déclaration du fichier indiqué par `mise tool`. Pour désinstaller l’application, utilisez ensuite **Applications installées** dans Windows.
+`mise tool` indique la sélection ; `winget list` indique la version installée. Pour Bruno, les identifiants sont `antenia:bruno` et `Bruno.Bruno`.
+
+Pour remplacer un réglage du profil, utiliser `config.local.toml` dans le répertoire de configuration de mise. Pour arrêter la synchronisation d’un outil facultatif, retirer sa déclaration du fichier indiqué par `mise tool`. Pour désinstaller l’application, utiliser ensuite **Applications installées** dans Windows.
 
 ## Fixer une version pour un projet
 
-Depuis le projet, sélectionnez la version voulue :
+Depuis le répertoire du projet :
 
 ```powershell
 mise use --pin antenia:kill-port@1.0.0
 ```
 
-Ajoutez le `mise.toml` obtenu à votre commit, ainsi que le fichier de verrouillage si votre projet en suit un. Un collègue dont le poste est inscrit peut lancer `mise install` dans ce répertoire, puis `mise exec -- kill-port --version`, sans sélection globale ni profil `dev`.
+Inclure `mise.toml` dans le commit, ainsi que le fichier de verrouillage si le projet en suit un. Sur un autre poste inscrit, lancer `mise install` dans ce projet, puis `mise exec -- kill-port --version`. Le profil `dev` n’est pas requis.

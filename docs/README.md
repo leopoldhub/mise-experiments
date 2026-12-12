@@ -2,7 +2,7 @@
 
 ## Tutoriel
 
-[Inscrire un premier poste Windows](tutorials/first-workstation.md) : depuis un compte neuf, accédez au catalogue et lancez un outil sans rejoindre le profil de développement.
+[Inscrire un poste Windows et vérifier l’accès au catalogue](tutorials/first-workstation.md)
 
 ## Guides pratiques
 
@@ -20,4 +20,4 @@
 ## Explications
 
 - [Pourquoi une application reste installée après avoir quitté un profil](explanation/profiles-and-installations.md)
-- [Décisions d’architecture](adr/README.md) : les choix qui déterminent l’inscription, la distribution des paquets, la synchronisation et l’intégration à WinGet.
+- [Décisions d’architecture](adr/README.md)

@@ -1,10 +1,8 @@
 # Tester une inscription séparée
 
-Pour isoler aussi les applications, les certificats et les paramètres Windows, utilisez un compte de test ou une machine virtuelle. Des répertoires mise séparés isolent le catalogue, les outils et leur configuration, mais les opérations portant sur le compte ou la machine restent effectives.
+Des répertoires mise distincts isolent la configuration, le catalogue et les outils de mise. Les installations WinGet et les réglages Windows gardent leur portée habituelle. Pour isoler aussi les modifications à l’échelle de la machine, utiliser une machine virtuelle.
 
-## Créer un deuxième environnement mise
-
-Dans une nouvelle fenêtre PowerShell, redirigez les quatre répertoires vers un emplacement neuf avant d’exécuter mise :
+Dans une nouvelle fenêtre PowerShell, définir les répertoires avant l’inscription :
 
 ```powershell
 Set-Location $HOME
@@ -16,4 +14,4 @@ mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-
 mise config ls
 ```
 
-Redirigez aussi les éventuelles variables qui imposent un sous-répertoire, comme `MISE_PLUGINS_DIR`. Évitez `#` dans le chemin : mise l’interprète comme une référence Git dans l’adresse d’une extension. Vérifiez que `mise config ls` mentionne le fragment de test avant d’appliquer un profil. Réutilisez les mêmes variables pour rouvrir cet environnement. N’enregistrez pas de tâche planifiée pour cette copie du dépôt.
+Rediriger aussi `MISE_PLUGINS_DIR` si cette variable est définie. Éviter `#` dans les chemins : mise l’interprète comme une référence Git dans l’adresse d’une extension. Avant d’appliquer un profil, vérifier que `mise config ls` mentionne le fragment du répertoire de test. Conserver les mêmes variables pour les sessions suivantes. Ne pas enregistrer de tâche planifiée pour cet environnement.

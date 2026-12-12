@@ -1,6 +1,6 @@
 # Construire, vérifier et publier un paquet
 
-Depuis une copie de travail du dépôt avec mise installé et un accès aux dépendances de construction, lancez à la racine :
+Depuis la racine du dépôt, avec mise installé et un accès aux dépendances de construction :
 
 ```sh
 mise trust
@@ -8,21 +8,23 @@ mise install
 mise run build
 ```
 
-Vous trouverez le catalogue local, les ZIP et `leohub-static.tar.gz` dans `dist/`. La construction n’inscrit pas la machine. Pour reconstruire un seul paquet pendant vos modifications, lancez par exemple `mise run build packages/leohub-kill-port`.
+Le catalogue local, les ZIP et `leohub-static.tar.gz` se trouvent dans `dist/`. La construction n’inscrit pas le poste. Pour un seul paquet : `mise run build packages/leohub-kill-port`.
 
 ## Publier une modification
 
-1. Modifiez le manifeste `packages/leohub-<nom>/package.toml` et les sources du paquet. Pour créer un paquet, ajoutez un répertoire en suivant la [référence des manifestes](../reference/packages.md). Si une version existe déjà, choisissez un **nouveau numéro de recette**. Pour WinGet, indiquez la version du logiciel tiers dans `winget_version`. Si vous changez des dépendances Node, incluez `package-lock.json` dans le commit.
-2. Construisez le paquet localement. Pour une archive, inspectez le ZIP dans `dist/releases/` et essayez sa commande sous Windows. Pour une recette WinGet, vérifiez dans `dist/catalog.json` l’identifiant exact, la source, la portée et la version demandée au fournisseur.
-3. Publiez le paquet que vous venez de vérifier. Par exemple :
+1. Modifier les sources et le [manifeste](../reference/packages.md) dans `packages/leohub-<nom>/`. Attribuer une nouvelle version à toute recette modifiée. Pour WinGet, indiquer la version du logiciel tiers dans `winget_version`. Pour Node, mettre à jour `package-lock.json` si les dépendances changent.
+2. Construire le paquet. Pour une archive, vérifier le ZIP de `dist/releases/` et tester la commande sous Windows. Pour WinGet, vérifier l’identifiant, la source, la portée et la version du logiciel dans `dist/catalog.json`.
+3. Générer les fichiers de distribution. Exemple pour kill-port :
 
    ```sh
    mise exec -- python scripts/build-release.py packages/leohub-kill-port
    ```
 
-4. Vérifiez les différences et incluez les sources, `artifacts/catalog.json` et le ZIP éventuel dans le même commit. Conservez les versions déjà publiées pour les projets qui les ont fixées. Le script refuse de remplacer une archive par un contenu différent sous le même numéro.
-5. Poussez le commit. Les utilisateurs peuvent synchroniser leur poste et retrouver le paquet avec `mise search antenia:`. Pour en faire un outil par défaut, modifiez aussi le profil voulu ; une publication seule laisse le paquet facultatif.
+4. Vérifier les différences. Inclure les sources, `artifacts/catalog.json` et le ZIP éventuel dans le même commit. Le script refuse de remplacer une archive par un contenu différent sous le même numéro.
+5. Pousser le commit. Après synchronisation, `mise search antenia:` affiche le paquet. Pour le sélectionner par défaut, l’ajouter au profil concerné.
 
 ## Préparer une archive pour un hébergement statique
 
-Après la publication, lancez `mise run build` puis inspectez `tar -tzf dist/leohub-static.tar.gz`. Extrayez l’archive à la racine du site pour préserver les chemins. Elle contient le catalogue publié, les ZIP correspondants et les versions locales encore inédites. Reconstruire localement une version existante ne remplace pas son ZIP publié dans cette archive. Consultez la [liste des fichiers produits](../reference/packages.md#fichiers-produits). Mettre ces fichiers sur un serveur HTTP ne modifie pas les commandes d’inscription et de mise à jour, qui utilisent toujours Git.
+Lancer `mise run build`, puis vérifier le contenu avec `tar -tzf dist/leohub-static.tar.gz`. Extraire l’archive à la racine du site sans modifier les chemins. Elle contient les versions publiées et les versions locales inédites ; une reconstruction locale ne remplace pas un ZIP déjà publié. L’inscription et la mise à jour des postes utilisent toujours Git.
+
+[Liste des fichiers produits](../reference/packages.md#fichiers-produits)
