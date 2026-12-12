@@ -1,6 +1,6 @@
 # LeoHub architecture decisions
 
-These [MADR](https://adr.github.io/madr/) records document the architecture accepted for the Windows workstation prototype. The sample profiles, packages, version pins and configuration values illustrate how the design works. The production rollout will define its own target users, software catalog and workstation settings.
+These [MADR](https://adr.github.io/madr/) records document how LeoHub manages Windows workstation tools and settings. Profile names and package selections are configuration choices; the examples do not prescribe user groups or a software catalog.
 
 For enrollment, commands and release instructions, see the [workstation guide](../../README.md).
 

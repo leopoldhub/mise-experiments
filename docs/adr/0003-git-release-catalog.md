@@ -19,7 +19,7 @@ The company can provide authenticated Git and static HTTPS, but cannot publish i
 
 Keep authoring files under [packages/](../../packages/) and installable ZIPs under [artifacts/releases/](../../artifacts/releases/). The [publisher](../../scripts/build-release.py) generates the [catalog](../../artifacts/catalog.json) from package manifests and records a SHA-256 for each archive release. The backend verifies the archive before extraction. A source change reaches workstations by publishing a new version, not by replacing a ZIP under an existing version. Commit the source, artifact and catalog change together.
 
-Git alone can deliver these internal packages; SDKs and vendor installers retain their own sources. A static artifact server was feasible but unnecessary for the experiment. Keep previously published archives and cataloged versions so older project pins remain installable. WinGet recipes are the [documented exception](0007-winget-desktop-apps.md): their installers are not stored in Git.
+Git alone can deliver these internal packages; SDKs and vendor installers retain their own sources. Serving the same artifacts over HTTPS would require a separate host. Keep previously published archives and cataloged versions so older project pins remain installable. WinGet recipes are the [documented exception](0007-winget-desktop-apps.md): their installers are not stored in Git.
 
 ### Consequences
 
