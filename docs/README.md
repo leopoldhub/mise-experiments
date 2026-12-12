@@ -2,7 +2,7 @@
 
 ## Tutoriel
 
-[Inscrire un poste Windows et installer un outil du catalogue](tutorials/first-workstation.md)
+- [Inscrire un poste Windows et installer un outil du catalogue](tutorials/first-workstation.md)
 
 ## Guides pratiques
 
