@@ -24,16 +24,13 @@
 
    En cas de configuration personnalisée, remplacer `%USERPROFILE%\.config\mise` par le chemin `dirs.config` de `mise --no-config doctor --json`.
 
-   L’inscription installe Claude Desktop et la commande `leohub`, puis définit les [variables du compte Windows](../reference/catalog.md#variables-du-compte-windows).
-
-3. Fermer le terminal et en ouvrir un nouveau depuis le menu Démarrer. L’inscription ajoute le répertoire des shims au `Path` du compte Windows. Vérifier depuis CMD ou PowerShell :
+3. Fermer le terminal, puis en ouvrir un nouveau depuis le menu Démarrer. Vérifier le profil :
 
    ```bat
-   where.exe leohub
    leohub list
    ```
 
-   Le premier chemin doit correspondre au répertoire `dirs.shims` de `mise doctor --json`. Si le shim manque dans ce répertoire, lancer `mise reshim`. Sans profil sélectionné, `leohub list` affiche `Current profile: (none)`.
+   Résultat attendu : `Current profile: (none)`.
 
 4. Tester un outil du catalogue sans le sélectionner pour le compte :
 

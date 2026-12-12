@@ -1,6 +1,6 @@
 # Choisir un profil et des outils
 
-**Prérequis :** poste Windows inscrit. Avec mise activé dans PowerShell, les commandes `leohub` et `kill-port` peuvent être appelées sans `mise exec --`.
+**Prérequis :** poste Windows inscrit.
 
 ## Rejoindre ou quitter le profil de développement
 
@@ -40,3 +40,14 @@ mise use --pin antenia:kill-port@1.0.0
 ```
 
 Inclure `mise.toml` dans le commit, ainsi que le fichier de verrouillage si le projet en suit un. Sur un autre poste inscrit, lancer `mise install` dans ce projet, puis `mise exec -- kill-port --version`. Le profil `dev` n’est pas requis.
+
+## Vérifier les shims si `leohub` est introuvable
+
+Dans un nouveau terminal ouvert depuis le menu Démarrer :
+
+```bat
+where.exe leohub
+mise doctor --json
+```
+
+Le premier résultat de `where.exe` doit se trouver dans le répertoire `dirs.shims`. Si `leohub.exe` manque dans ce répertoire, lancer `mise reshim`. Si le répertoire manque dans le `Path` utilisateur, [synchroniser le poste](sync.md), puis rouvrir le terminal.
