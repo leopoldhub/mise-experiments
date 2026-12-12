@@ -55,3 +55,11 @@
    ```
 
    Appuyer sur Entrée pour afficher les ports TCP en écoute. Sélectionner un processus avec Espace, valider avec Entrée, puis confirmer son arrêt.
+
+6. Vérifier les paquets installés :
+
+   ```bat
+   mise ls
+   ```
+
+   La ligne `antenia:kill-port` indique la version `1.0.0`.
