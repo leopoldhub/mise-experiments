@@ -1,0 +1,3 @@
+# Run before the first developer/QA bootstrap, in the signed-in user's session.
+[tasks.bootstrap]
+run = 'powershell.exe -NoProfile -File scripts/enroll-scoop.ps1'

@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from shutil import copyfile
 from urllib.parse import urlsplit
 from zipfile import ZipFile, ZipInfo
 
@@ -21,20 +20,7 @@ def save_manifest(path, manifest):
     path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
-def build(base_url, node_zip):
-    runtime_path = BUCKET / 'leohub-node26.json'
-    runtime = load_json(runtime_path)
-    windows = runtime['architecture']['64bit']
-    if hashlib.sha256(node_zip.read_bytes()).hexdigest() != windows['hash']:
-        raise SystemExit('Wrong Node archive: expected SHA-256 ' + windows['hash'])
-
-    runtime_dir = DIST / runtime_path.stem / runtime['version']
-    runtime_dir.mkdir(parents=True, exist_ok=True)
-    archive = runtime_dir / (windows['extract_dir'] + '.zip')
-    copyfile(node_zip, archive)
-    windows['url'] = base_url + '/' + archive.relative_to(DIST).as_posix()
-    save_manifest(runtime_path, runtime)
-
+def build(base_url):
     for name in ('leohub-digest', 'leohub-verify'):
         path = BUCKET / (name + '.json')
         manifest = load_json(path)
@@ -63,9 +49,8 @@ def build(base_url, node_zip):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('base_url', help='Internal HTTPS location that serves dist/')
-    parser.add_argument('node_zip', type=Path, help='Approved upstream Windows x64 Node ZIP')
     args = parser.parse_args()
     url = urlsplit(args.base_url)
     if url.scheme != 'https' or not url.hostname or url.username or url.password or url.query or url.fragment:
         parser.error('Use an HTTPS base URL without credentials, query, or fragment')
-    build(args.base_url.rstrip('/'), args.node_zip)
+    build(args.base_url.rstrip('/'))
