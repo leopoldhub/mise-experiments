@@ -7,6 +7,8 @@
 # Register the catalog even for PO, whose profile installs no company tools.
 [bootstrap.hooks]
 pre-tools = "mise plugins install --yes vfox-backend:leohub"
+# Install handles missing tools; upgrade resolves floating workstation requests again.
+post-tools = "mise upgrade --global --yes"
 
 [settings.write_targets]
 tools = "{{ config_source | dirname }}/config.local.toml"

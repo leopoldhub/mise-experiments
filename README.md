@@ -21,7 +21,28 @@ Substitute `developer` or `qa` to choose that role. Omit the `MISE_CONFIG_DIR` a
 | `developer` | `node@26`, `leohub:digest@1.2.0` |
 | `qa` | Developer tools plus `leohub:verify@1.3.0` |
 
-Every profile installs the backend from the adopted checkout and copies `workstation.json` to `~/.config/leohub/workstation.json`. That file chooses the sample digest algorithm (`sha256` or `sha512`). Run `mise bootstrap --update --yes` to fetch the latest catalog and apply the saved profile. For recurring Windows updates, schedule that command as the enrolled user with the same `MISE_CONFIG_DIR`. The linked backend reads releases from the checkout; mise may cache search and version lists.
+Every profile installs the backend from the adopted checkout and copies `workstation.json` to `~/.config/leohub/workstation.json`. That file chooses the sample digest algorithm (`sha256` or `sha512`).
+
+### Keep an enrolled workstation in sync
+
+Run `mise bootstrap --update --yes` as the enrolled user. `--update` fast-forwards the adopted Git checkout. Bootstrap applies the managed files and installs missing profile tools. This repo's `post-tools` hook then runs `mise upgrade --global --yes` to check active workstation version requests, including optional tools in `config.local.toml`. No separate `mise upgrade` or `--upgrade` flag is needed with this configuration.
+
+- A request for `latest` follows the newest eligible release; `node = "26"` stays on 26.x. Exact pins change only when their effective declaration changes. An exact personal or project pin is not automatically converted to `latest`.
+- Publishing a package does not select it for everyone. Removing it from a profile stops selecting it through that profile; cached versions may still appear in `mise ls`. Use `mise ls --current` for active selections. Source edits reach installed tools via a **new published release**, not by replacing an existing ZIP.
+- This upgrades the active global environment, not every project or inactive install. Local overrides still apply. The linked backend reads releases from the checkout; mise may cache search results. The “no release date ... allowed” warning does not block upgrades.
+
+Git does not push changes onto an idle workstation. To check hourly on Windows, first pull this version of the repo, then register the following task **once** in the enrolled user's PowerShell session. For an existing scheduled job that already uses the right config directory and runs `mise bootstrap --update --yes`, no change is necessary.
+
+```powershell
+$configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config\mise' }
+$sync = (Resolve-Path (Join-Path $configDir 'scripts\sync-workstation.cmd')).Path
+$action = New-ScheduledTaskAction -Execute $env:ComSpec -Argument ('/d /c ""{0}""' -f $sync)
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Hours 1)
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'LeoHub workstation sync' -Action $action -Trigger $trigger -Settings $settings
+```
+
+The job runs in the user's session, with the checkout that supplied the script as `MISE_CONFIG_DIR`. It needs `mise` on the user's `PATH` and noninteractive Git read access. Offline machines catch up on a later successful run. `Get-ScheduledTaskInfo -TaskName 'LeoHub workstation sync'` reports the last run time and result (0 for success).
 
 ## Discover, install and run optional packages
 
@@ -29,7 +50,7 @@ Every profile installs the backend from the adopted checkout and copies `worksta
 
 ```powershell
 mise ls-remote leohub:uuid
-mise use -g leohub:uuid@1.2.0
+mise use -g leohub:uuid@latest          # follow new releases on workstation sync
 mise exec -- leohub-uuid.cmd            # one UUID v4
 mise exec -- leohub-uuid.cmd -Count 5   # five UUIDs, one per line
 ```
