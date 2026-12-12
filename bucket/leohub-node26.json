@@ -5,7 +5,7 @@
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://downloads.example.invalid/leohub/leohub-node26/26.8.2/node-v26.8.2-win-x64.zip",
+      "url": "https://nodejs.org/dist/v26.8.2/node-v26.8.2-win-x64.zip",
       "hash": "cf02f5d0c06c794b84f277177d5cf3743d0924ca49f6641cd435dd7cb6ee9085",
       "extract_dir": "node-v26.8.2-win-x64"
     }

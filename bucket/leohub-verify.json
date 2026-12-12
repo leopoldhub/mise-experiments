@@ -1,10 +1,10 @@
 {
   "version": "1.0.0",
   "description": "Verify a QA artifact against its expected digest",
-  "homepage": "https://git.example.invalid/it/leohub",
+  "homepage": "https://github.com/leopoldhub/mise-experiments",
   "license": "Proprietary",
   "depends": "company/leohub-digest",
-  "url": "https://downloads.example.invalid/leohub/leohub-verify/1.0.0/leohub-verify-1.0.0.zip",
-  "hash": "ac3aa4dd7b55fa1597612c19e0f70d16156ccaa9b0c693187ecb726e97781ed9",
+  "url": "https://raw.githubusercontent.com/leopoldhub/mise-experiments/ca10262a90f84b027c5abdcd8eed80c8ccb274ce/packages/leohub-verify/leohub-verify.ps1",
+  "hash": "87e9c5519ff656cdb118d4267987221bbf9dfd4d7d8d31b3806d78b602ea947e",
   "bin": "leohub-verify.ps1"
 }

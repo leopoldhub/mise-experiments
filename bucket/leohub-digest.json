@@ -1,10 +1,18 @@
 {
   "version": "1.0.0",
   "description": "Hash a file using the company workstation settings",
-  "homepage": "https://git.example.invalid/it/leohub",
+  "homepage": "https://github.com/leopoldhub/mise-experiments",
   "license": "Proprietary",
   "depends": "company/leohub-node26",
-  "url": "https://downloads.example.invalid/leohub/leohub-digest/1.0.0/leohub-digest-1.0.0.zip",
-  "hash": "d2019eb4539c4c3d90afab69cee88663949dd66f4c54f764448365a7e6d858f3",
+  "url": [
+    "https://raw.githubusercontent.com/leopoldhub/mise-experiments/ca10262a90f84b027c5abdcd8eed80c8ccb274ce/packages/leohub-digest/leohub-digest.ps1",
+    "https://raw.githubusercontent.com/leopoldhub/mise-experiments/ca10262a90f84b027c5abdcd8eed80c8ccb274ce/packages/leohub-digest/package.json",
+    "https://raw.githubusercontent.com/leopoldhub/mise-experiments/ca10262a90f84b027c5abdcd8eed80c8ccb274ce/packages/leohub-digest/digest.js"
+  ],
+  "hash": [
+    "b40bbd3e00a8ccdbadde4a08f83dc0083be756ec2fdb905e2d5dfa38c505efb1",
+    "cbf65aff04e2938db2e3159140c85b327f117db195a70a68962d72061d3cd6ff",
+    "8d752a10401c38f7164594d5ac47694f594eb355c222757a93d1b170e70a723c"
+  ],
   "bin": "leohub-digest.ps1"
 }
