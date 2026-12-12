@@ -8,3 +8,11 @@ leohub_profile = '{% if mise_env is defined and mise_env | length > 0 %}{{ mise_
 source = 'defaults.toml.tera'
 mode = 'template'
 variants = [{ default = true, target = '{{ mise_config_dir }}/conf.d/00-leohub-defaults.toml' }]
+
+[tools]
+python = "3.14"
+node = "26"
+
+[tasks.build]
+description = "Build all LeoHub releases or pass one package directory"
+run = "python scripts/build-release.py --local"

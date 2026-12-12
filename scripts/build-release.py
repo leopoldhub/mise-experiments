@@ -70,7 +70,7 @@ def build(source, spec):
                 path = app / item
                 if not path.exists() or not path.resolve().is_relative_to(app):
                     raise ValueError(f'Missing or invalid package file: {item}')
-                files = sorted(path.rglob('*')) if path.is_dir() else [path]
+                files = sorted(path.rglob('*'), key=lambda p: p.parts) if path.is_dir() else [path]
                 for file in files:
                     if file.is_file():
                         zip_entry(archive, 'app/' + file.relative_to(app).as_posix(), file.read_bytes())
@@ -95,7 +95,7 @@ def validate_winget_options(options):
                 raise ValueError(f'Missing value for {flag}')
 
 
-def publish(source):
+def publish(source, catalog, output):
     with (source / 'package.toml').open('rb') as manifest:
         spec = tomllib.load(manifest)
     name = spec['name']
@@ -107,8 +107,9 @@ def publish(source):
         raise ValueError('Expected a dotted numeric release version')
     if 'apply' in spec and spec['apply'] not in ('install', 'sync'):
         raise ValueError('apply must be "install" or "sync"')
-    index = ARTIFACTS / 'catalog.json'
-    catalog = json.loads(index.read_text(encoding='utf-8'))
+    if output != ARTIFACTS:
+        # A local build describes the working tree, not published version history.
+        catalog.pop(name, None)
     tool = catalog.setdefault(name, {'releases': []})
     record = {'version': version}
     if 'winget' in spec:
@@ -149,8 +150,8 @@ def publish(source):
         if any('winget' in release for release in tool['releases']):
             raise ValueError('Cannot change a WinGet tool into an archive tool')
         data = build(source, spec)
-        archive = ARTIFACTS / 'releases' / f'leohub-{name}-{version}.zip'
-        if archive.exists() and archive.read_bytes() != data:
+        archive = output / 'releases' / f'leohub-{name}-{version}.zip'
+        if output == ARTIFACTS and archive.exists() and archive.read_bytes() != data:
             raise ValueError(f'{archive.name} already exists with different contents; bump the version')
         record['sha256'] = hashlib.sha256(data).hexdigest()
         if 'apply' in spec:
@@ -164,11 +165,26 @@ def publish(source):
         tool['releases'].sort(key=lambda r: tuple(map(int, r['version'].split('.'))))
     if 'sha256' in record:
         archive.write_bytes(data)
-    index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'leohub:{name}@{version}: {record}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('package_dir', type=Path, help='Directory containing the package.toml to publish')
-    publish(parser.parse_args().package_dir)
+    parser.add_argument('--local', action='store_true', help='Write rebuildable outputs under dist/')
+    parser.add_argument('package_dir', nargs='?', type=Path,
+                        help='Package directory (default with --local: all packages)')
+    args = parser.parse_args()
+    if not args.local and not args.package_dir:
+        parser.error('provide a package directory to publish, or use --local to build all packages')
+
+    output = ROOT / 'dist' if args.local else ARTIFACTS
+    (output / 'releases').mkdir(parents=True, exist_ok=True)
+    index = output / 'catalog.json'
+    if args.package_dir:
+        catalog = {} if args.local and not index.exists() else json.loads(index.read_text(encoding='utf-8'))
+        publish(args.package_dir, catalog, output)
+    else:
+        catalog = {}
+        for manifest in sorted((ROOT / 'packages').glob('*/package.toml')):
+            publish(manifest.parent, catalog, output)
+    index.write_text(json.dumps(catalog, indent=2, sort_keys=True) + '\n', encoding='utf-8')

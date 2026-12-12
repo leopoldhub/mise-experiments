@@ -173,8 +173,20 @@ A package can expose an `apply` subcommand that sets its user-level configuratio
 
 The publisher records the policy **per release** in the catalog. Implement `apply` to succeed without changes when the target already matches, to tolerate retries after partial changes, and to exit nonzero on failure. A first installation during bootstrap may run it twice. Select one version of a sync-time configuration package per user to avoid applying conflicting versions. The sync pass uses global selections, not every package on disk. A failed install-time apply fails the install; a failed sync-time apply fails the bootstrap and is retried at the next sync. This does not roll back external changes or undo them on uninstall. Commands run as the enrolled user; machine-level policies need a deployment context with those permissions.
 
+## Build the catalog packages
+
+From a clone of this repository with mise installed:
+
+```sh
+mise trust
+mise install
+mise run build
+```
+
+This installs the project’s Python and Node.js build tools and builds every current package into `dist/` (catalog and release ZIPs). To build just one package, run `mise run build packages/leohub-kill-port`. Node dependencies are installed from the package lockfile in a temporary build directory. Building does not enroll the machine or install the catalog packages.
+
 ## Publish a company package
 
 1. Update its sources and choose a new release version in `package.toml`. The publisher reads the name and version there, independently of npm metadata. After changing dependencies, update the lockfile with npm. Node packages need no npm publication.
-2. From the repo root, on a publisher with Python 3.11+ and mise available, run for example `python scripts/build-release.py <package-directory>`. Only the build machine needs the library registry (or its npm cache/internal mirror). The publisher stages a clean build, generates the launcher, and writes the archive and catalog record.
+2. From the repo root, run `mise exec -- python scripts/build-release.py <package-directory>` to write the release into `artifacts/`. Only the build machine needs the library registry (or its npm cache/internal mirror). The publisher stages a clean build, generates the launcher, and writes the archive and catalog record.
 3. Commit source, lockfile, ZIP and catalog together. Choose a new version if the contents change; publishing refuses to replace a different archive for the same version. Optional tools need no profile edit. Change a profile pin only when rolling out a new default.
