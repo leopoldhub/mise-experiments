@@ -14,12 +14,12 @@ $global:testMutations = @()
 function winget.exe {
     $verb = $args[0]
     $global:LASTEXITCODE = 0
-    if ($args[$args.IndexOf('--id') + 1] -ne 'Microsoft.PowerToys' -or
+    if ($args[$args.IndexOf('--id') + 1] -ne 'Test.VendorApp' -or
         $args[$args.IndexOf('--source') + 1] -ne 'winget' -or $args -notcontains '--exact') { throw 'Unexpected WinGet target' }
     if ($global:testFail -eq $verb) { $global:LASTEXITCODE = 1; return }
     if ($verb -eq 'list') {
         if (!$global:testApp) { $global:LASTEXITCODE = [int]0x8A150014; return }
-        "PowerToys (Preview) Microsoft.PowerToys $global:testApp winget"
+        "Fixture App Test.VendorApp $global:testApp winget"
         return
     }
     if ($args[$args.IndexOf('--scope') + 1] -ne 'user') { throw 'Missing user scope' }
@@ -36,7 +36,7 @@ function winget.exe {
     else { $global:testApp = $args[$args.IndexOf('--version') + 1] }
 }
 function Install-App($path, $version) {
-    & $adapter -InstallPath $path -Id Microsoft.PowerToys -Version $version
+    & $adapter -InstallPath $path -Id Test.VendorApp -Version $version
 }
 function Expect-Failure([scriptblock]$command) {
     try { & $command } catch { return }
@@ -50,7 +50,7 @@ try {
     Expect-Failure { Install-App $v2 '2.0.0' }
     $global:testFail = $null
     Install-App $v2 '2.0.0'
-    $legacy = Join-Path $temp 'LeoHub/winget/Microsoft.PowerToys.owner'
+    $legacy = Join-Path $temp 'LeoHub/winget/Test.VendorApp.owner'
     [IO.Directory]::CreateDirectory((Split-Path -Parent $legacy)) | Out-Null
     [IO.File]::WriteAllText($legacy, $v2)
     $global:testMutations = @()
@@ -82,7 +82,7 @@ try {
     $global:testFloating = $true
     $global:testApp = $null
     $opts = @{install=@('--architecture','x64'); upgrade=@('--log','C:\work logs\upgrade.txt')} | ConvertTo-Json -Compress
-    function Sync-Floating { & $adapter -InstallPath $v2 -Id Microsoft.PowerToys -Version latest -OptionsJson $opts }
+    function Sync-Floating { & $adapter -InstallPath $v2 -Id Test.VendorApp -Version latest -OptionsJson $opts }
     Sync-Floating
     if ($global:testApp -ne '2.0.0' -or $global:lastArgs[-1] -ne 'x64') { throw 'Floating install failed' }
     $global:testUpstream = '3.0.0'

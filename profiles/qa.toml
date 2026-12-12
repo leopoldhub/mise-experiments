@@ -1,4 +1,0 @@
-[tools]
-node = "26"
-"leohub:digest" = { version = "1.2.1", depends = ["node"] }
-"leohub:verify" = { version = "1.3.1", depends = ["leohub:digest"] }

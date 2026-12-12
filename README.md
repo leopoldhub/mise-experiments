@@ -1,19 +1,19 @@
 # LeoHub tools for Windows workstations
 
-`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. This repository contains the Lua backend, catalog, package sources, verified release ZIPs, and profiles. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
+`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. The catalog starts empty, with no assigned tools, profiles or managed application settings. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
 
 ## Enroll or update
 
-With mise 2026.12.6 or newer installed, run this from your home directory in a regular Windows PowerShell session. Replace `qa` with your assigned profile:
+With mise 2026.12.6 or newer installed, run this from your home directory in a regular Windows PowerShell session:
 
 ```powershell
 $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
-mise -E qa bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
+mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
 ```
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
-`--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; `-E` chooses a file under [profiles/](profiles/). The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
+`--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; enrollment without a profile registers the backend only. To assign defaults later, add `profiles/<name>.toml` with the required mise declarations and enroll with `mise -E <name> bootstrap ...`. The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
 
 ### Optional: test enrollment in isolation
 
@@ -26,8 +26,8 @@ $env:MISE_DATA_DIR   = Join-Path $env:MISE_CONFIG_DIR 'data'
 $env:MISE_CACHE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'cache'
 $env:MISE_STATE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'state'
 
-mise -E po bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $env:MISE_CONFIG_DIR 'leohub') --update --yes
-mise search leohub:
+mise bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $env:MISE_CONFIG_DIR 'leohub') --update --yes
+mise config ls
 ```
 
 The `MISE_CONFIG_DIR` line alone separates the profile and checkout, **not** the installed backend. The data directory separates plugins, installs and shims, the cache separates catalog lookups, and the state directory separates mise's local bookkeeping. If your shell explicitly overrides any of those subdirectories (e.g. `MISE_PLUGINS_DIR`), unset or redirect that override in the test shell too. Use the same variables when reopening the test environment; closing the window leaves the main environment selected in other windows. Use `mise bootstrap --update --yes` in the test shell for subsequent updates; do not register the workstation's scheduled task there.
@@ -49,6 +49,8 @@ mise bootstrap --update --yes
 ```
 
 The global fragment declares the LeoHub checkout in `[bootstrap.repos]` and remembers the selected profile. Mise fast-forwards the checkout, refreshes the defaults fragment and applies the profile in the same run. No repository URL or `-E` flag is needed. The `post-tools` hook upgrades global tools within their effective version requests. If your main mise directory is itself a Git checkout with an upstream, mise may also fast-forward that checkout as part of its normal `--update` behavior.
+
+If an assigned profile is retired, sync drops its defaults and leaves the workstation enrolled without a profile. Personal tool requests are not removed; remove any obsolete catalog pins from the file shown by `mise config ls` if they block updates.
 
 Use the enrollment command again only to change profile, or once to update an older **fragment-based** enrollment whose fragment does not yet declare `[bootstrap.repos]`.
 
@@ -73,7 +75,7 @@ The scheduled script updates the active `mise.exe` **before** launching a fresh 
 
 ## Discover, install and run optional packages
 
-The catalog is the source of current tool names, descriptions and versions. From an enrolled PowerShell session:
+Until the first package is published, `mise search leohub:` reports no matches. After publication the catalog is the source of tool names, descriptions and versions. From an enrolled PowerShell session:
 
 ```powershell
 mise search leohub:

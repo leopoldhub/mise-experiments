@@ -1,4 +1,0 @@
-name = "powertoys"
-version = "0.102.3290"
-description = "Microsoft PowerToys desktop utilities (WinGet, current user)"
-winget = "Microsoft.PowerToys"

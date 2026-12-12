@@ -1,6 +1,0 @@
-name = "verify"
-version = "1.3.1"
-description = "Verify a file against an expected digest"
-tools = ["node@26"]
-run = "npm start"
-files = ["package.json", "src"]

@@ -1,6 +1,0 @@
-name = "digest"
-version = "1.2.1"
-description = "Hash a file using the company digest settings"
-tools = ["node@26"]
-run = "npm start"
-files = ["package.json", "src"]

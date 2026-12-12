@@ -3,15 +3,21 @@
 {{ throw(message="Refusing to overwrite an unrelated 00-leohub-defaults.toml") }}
 {%- endif -%}
 {%- set profile = vars.leohub_profile -%}
-{%- if not profile or not (profile is matching(pat="^[a-z0-9][a-z0-9-]*$")) -%}
-{{ throw(message="Select a LeoHub profile with mise -E <profile> bootstrap --from ...") }}
+{%- if profile and not (profile is matching(pat="^[a-z0-9][a-z0-9-]*$")) -%}
+{{ throw(message="Invalid LeoHub profile: " ~ profile) }}
 {%- endif -%}
 {%- set profile_file = [vars.leohub_checkout, "profiles", profile ~ ".toml"] | join_path -%}
-{%- if not (profile_file is file) -%}{{ throw(message="Unknown LeoHub profile: " ~ profile) }}{%- endif -%}
+{%- if profile and not (profile_file is file) -%}
+{%- if target is file and (read_file(path=target) is containing(pat="# Profile: " ~ profile ~ "\n")) -%}
+{# A previously enrolled profile was retired. Keep the workstation enrolled. #}
+{%- set profile = "" -%}
+{%- else -%}{{ throw(message="Unknown LeoHub profile: " ~ profile) }}{%- endif -%}
+{%- endif -%}
 # Managed by LeoHub enrollment.
+{% if profile -%}
 # Profile: {{ profile }}
 include = [{{ profile_file | json_encode() }}]
-
+{% endif %}
 # Persist the enrollment inputs so ordinary global bootstrap can refresh this file.
 [vars]
 leohub_checkout = {{ vars.leohub_checkout | json_encode() }}
@@ -25,9 +31,6 @@ leohub_profile = {{ profile | json_encode() }}
 source = {{ [vars.leohub_checkout, "defaults.toml.tera"] | join_path | json_encode() }}
 mode = "template"
 variants = [{ default = true, target = {{ target | json_encode() }} }]
-
-[dotfiles]
-"~/.config/leohub/workstation.json" = { source = {{ [vars.leohub_checkout, "workstation.json"] | join_path | json_encode() }}, mode = "copy" }
 
 [plugins]
 "vfox-backend:leohub" = {{ vars.leohub_checkout | json_encode() }}

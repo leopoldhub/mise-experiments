@@ -1,6 +1,0 @@
-name = "uuid"
-version = "1.2.1"
-description = "Generate a version 4 UUID for test data"
-tools = ["node@26"]
-run = "npm start"
-files = ["package.json", "src"]

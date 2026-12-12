@@ -1,7 +1,7 @@
 [vars]
 leohub_checkout = "{{ config_root }}"
 leohub_origin = "{{ exec(command='git config --local --get remote.origin.url') | trim }}"
-leohub_profile = "{{ mise_env | first }}"
+leohub_profile = '{% if mise_env is defined and mise_env | length > 0 %}{{ mise_env | first }}{% endif %}'
 
 # Install only LeoHub's defaults, not a replacement global config directory.
 [dotfiles.leohub-defaults]

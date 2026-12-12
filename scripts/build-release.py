@@ -98,7 +98,7 @@ def publish(source):
     name = spec['name']
     version = spec['version']
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
-        raise ValueError('Expected a lowercase tool name, e.g. csv-summary')
+        raise ValueError('Expected a lowercase, hyphen-separated tool name')
     version_format = r'\d+(?:\.\d+){1,3}' if 'winget' in spec else r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'
     if not re.fullmatch(version_format, version, re.ASCII):
         raise ValueError('Expected a dotted numeric release version')
@@ -157,5 +157,5 @@ def publish(source):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('package_dir', type=Path, help='e.g. packages/leohub-digest')
+    parser.add_argument('package_dir', type=Path, help='Directory containing the package.toml to publish')
     publish(parser.parse_args().package_dir)
