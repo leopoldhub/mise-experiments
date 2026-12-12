@@ -7,16 +7,32 @@
 With mise 2026.12.6 or newer installed, run this from your home directory in a regular Windows PowerShell session. Replace `qa` with your assigned profile:
 
 ```powershell
-mise -E qa bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir "$HOME\.config\mise\leohub" --update --yes
+$configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
+mise -E qa bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
 ```
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
-`--from-dir` reserves a checkout for LeoHub; `-E` chooses a file under [profiles/](profiles/). The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
+`--from-dir` takes a filesystem path. `dirs.config` is the directory mise actually uses, including `MISE_CONFIG_DIR` or XDG overrides. Omit `--from-dir` and mise instead uses its data directory for the checkout. Here we keep the checkout under the active config for both manual and scheduled sync; `-E` chooses a file under [profiles/](profiles/). The [bootstrap project](mise.toml) uses mise's dotfile support to write **one** global defaults fragment, `conf.d/00-leohub-defaults.toml`. The fragment includes the selected tools from the checkout. Mise loads `conf.d/*.toml` **before** the user's `config.toml` and `config.local.toml`, so their values win on overlapping keys. Nothing is written to those personal files or their Git history, and no global mise environment selection needs changing. `mise config ls` shows the load order. Single-file global config overrides disable fragment discovery.
 
 ### Optional: test enrollment in isolation
 
-To test separately, set `$env:MISE_CONFIG_DIR` in a dedicated shell and use `--from-dir "$env:MISE_CONFIG_DIR\leohub"`. Use that same checkout layout if your main config directory is customized. Closing the test shell drops the session override. Config isolation does not isolate installed tools or managed files. Avoid `#` in the checkout path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
+To test another LeoHub checkout on an already enrolled device, open a **new PowerShell window**, start in `$HOME`, and set the following **before running mise**:
+
+```powershell
+Set-Location $HOME
+$env:MISE_CONFIG_DIR = Join-Path $env:LOCALAPPDATA 'LeoHub\mise-config'
+$env:MISE_DATA_DIR   = Join-Path $env:MISE_CONFIG_DIR 'data'
+$env:MISE_CACHE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'cache'
+$env:MISE_STATE_DIR  = Join-Path $env:MISE_CONFIG_DIR 'state'
+
+mise -E po bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $env:MISE_CONFIG_DIR 'leohub') --update --yes
+mise search leohub:
+```
+
+The `MISE_CONFIG_DIR` line alone separates the profile and checkout, **not** the installed backend. The data directory separates plugins, installs and shims, the cache separates catalog lookups, and the state directory separates mise's local bookkeeping. If your shell explicitly overrides any of those subdirectories (e.g. `MISE_PLUGINS_DIR`), unset or redirect that override in the test shell too. Use the same variables when reopening the test environment; closing the window leaves the main environment selected in other windows. Use `mise bootstrap --update --yes` in the test shell for subsequent updates; do not register the workstation's scheduled task there.
+
+This is mise isolation, not a separate Windows user: managed files outside mise, WinGet installations and configuration-package effects still target the same account. Use a disposable user or VM to isolate those effects as well. Avoid `#` in the checkout path: mise 2026.12.6 interprets it as a Git ref in a plugin source.
 
 ### Keep an enrolled workstation in sync
 
@@ -37,7 +53,7 @@ Use the enrollment command again only to change profile, or once to update an ol
 Git does not push changes onto an idle workstation. To check hourly on Windows, first pull this version of the repo, then register the following task **once** in the enrolled user's PowerShell session. A job that calls `scripts/sync-workstation.cmd` already picks up changes to the updater. If your job calls `mise bootstrap` directly, change its action to the script below to update mise itself.
 
 ```powershell
-$configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config\mise' }
+$configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
 $sync = (Resolve-Path (Join-Path $configDir 'leohub\scripts\sync-workstation.cmd')).Path
 $action = New-ScheduledTaskAction -Execute $env:ComSpec -Argument ('/d /c ""{0}""' -f $sync)
 $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Hours 1)

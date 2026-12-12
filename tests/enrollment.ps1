@@ -11,9 +11,10 @@ $env:MISE_STATE_DIR = Join-Path $temp 'state'
 $env:MISE_CACHE_DIR = Join-Path $temp 'cache'
 $env:HOME = $homeDir
 $env:USERPROFILE = $homeDir
-$checkout = Join-Path $config 'leohub'
 function Git-Checked { & git @args; if ($LASTEXITCODE) { throw 'Git failed' } }
 function Enroll($profileName) {
+    $activeConfig = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
+    $checkout = Join-Path $activeConfig 'leohub'
     & mise -E $profileName bootstrap --from $repo --from-dir $checkout --update --yes
     if ($LASTEXITCODE) { throw 'Enrollment failed' }
 }
@@ -62,6 +63,37 @@ try {
         $updated = [IO.File]::ReadAllText($baseline)
         Update-Enrollment
         if ($updated -notmatch '# New shared defaults' -or $first -ceq $updated -or [IO.File]::ReadAllText($baseline) -cne $updated) { throw 'Fragment update is not idempotent' }
+        # A second shell under the SAME home must use its own backend, artifacts and cache.
+        $sideRepo = Join-Path $temp 'side repo'
+        Git-Checked clone --quiet --no-local $repo $sideRepo
+        $index = Join-Path $sideRepo 'artifacts/catalog.json'
+        $catalog = Get-Content -Raw $index | ConvertFrom-Json
+        $catalog.uuid.description = 'Distinct side catalog'
+        [IO.File]::WriteAllText($index, ($catalog | ConvertTo-Json -Depth 10))
+        Git-Checked -C $sideRepo add artifacts/catalog.json
+        Git-Checked -C $sideRepo -c user.name=test -c user.email=test@example.com commit -qm side
+        $mainRepo = $repo
+        $repo = $sideRepo
+        $env:MISE_CONFIG_DIR = Join-Path $temp 'LocalAppData/LeoHub/mise-config'
+        $env:MISE_DATA_DIR = Join-Path $env:MISE_CONFIG_DIR 'data'
+        $env:MISE_CACHE_DIR = Join-Path $env:MISE_CONFIG_DIR 'cache'
+        $env:MISE_STATE_DIR = Join-Path $env:MISE_CONFIG_DIR 'state'
+        Enroll 'po'
+        if ((mise search leohub:uuid | Out-String) -notmatch 'Distinct side catalog') { throw 'Test catalog did not load' }
+        if ((mise ls --current --json | ConvertFrom-Json).node) { throw 'Test inherited the main profile' }
+        & mise use -g leohub:uuid@1.2.1
+        if ($LASTEXITCODE -or -not (Test-Path (Join-Path $env:MISE_CONFIG_DIR 'config.local.toml'))) { throw 'Optional test selection was not local' }
+        Update-Enrollment
+        $sideInstall = & mise where leohub:uuid
+        $repo = $mainRepo
+        $env:MISE_CONFIG_DIR = $config
+        $env:MISE_DATA_DIR = Join-Path $temp 'data'
+        $env:MISE_CACHE_DIR = Join-Path $temp 'cache'
+        $env:MISE_STATE_DIR = Join-Path $temp 'state'
+        $mainCatalog = mise search leohub:uuid | Out-String
+        $mainInstall = & mise where leohub:uuid
+        if (-not $mainCatalog -or $mainCatalog -match 'Distinct side catalog' -or $mainInstall -eq $sideInstall) { throw 'Test enrollment affected the main backend or installs' }
+        if ([IO.File]::ReadAllText($baseline) -cne $updated -or (Test-Path (Join-Path $config 'config.local.toml'))) { throw 'Test enrollment changed the main config' }
         Enroll 'po'
         $tools = (& mise ls --current --json) -join "`n" | ConvertFrom-Json
         if ($tools.'leohub:verify' -or $tools.node[0].requested_version -ne '22') { throw 'Profile switch failed' }
