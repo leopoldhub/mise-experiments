@@ -7,6 +7,9 @@ $v1 = Join-Path $temp 'tool installs/1.0.0'
 $v2 = Join-Path $temp 'tool installs/2.0.0'
 $global:testApp = $null
 $global:testFail = $null
+$global:testFloating = $false
+$global:testUpstream = '2.0.0'
+$global:lastArgs = @()
 $global:testMutations = @()
 function winget.exe {
     $verb = $args[0]
@@ -19,9 +22,17 @@ function winget.exe {
         "PowerToys (Preview) Microsoft.PowerToys $global:testApp winget"
         return
     }
-    if ($args[$args.IndexOf('--scope') + 1] -ne 'user' -or $args -notcontains '--version') { throw 'Missing scope or version pin' }
+    if ($args[$args.IndexOf('--scope') + 1] -ne 'user') { throw 'Missing user scope' }
+    $wantPin = -not $global:testFloating -or $verb -eq 'uninstall'
+    if (($args -contains '--version') -ne $wantPin) { throw 'Incorrect --version policy' }
+    $global:lastArgs = $args
+    if ($verb -eq 'upgrade' -and $global:testFloating -and $global:testApp -eq $global:testUpstream) {
+        $global:LASTEXITCODE = [int]0x8A15002B
+        return
+    }
     $global:testMutations += $verb
     if ($verb -eq 'uninstall') { $global:testApp = $null }
+    elseif ($global:testFloating) { $global:testApp = $global:testUpstream }
     else { $global:testApp = $args[$args.IndexOf('--version') + 1] }
 }
 function Install-App($path, $version) {
@@ -34,6 +45,7 @@ function Expect-Failure([scriptblock]$command) {
 try {
     Install-App $v1 '1.0.0'
     Install-App $v1 '1.0.0'
+    if (($global:testMutations -join ',') -ne 'install') { throw 'Matching vendor pin tried to upgrade' }
     $global:testFail = 'upgrade'
     Expect-Failure { Install-App $v2 '2.0.0' }
     $global:testFail = $null
@@ -59,6 +71,24 @@ try {
     $global:testApp = '9.0.0'
     & $adapter Uninstall -InstallPath $v1
     if ($global:testApp -ne '9.0.0') { throw 'Externally upgraded app removed' }
+    $global:testFloating = $true
+    $global:testApp = $null
+    $opts = @{install=@('--architecture','x64'); upgrade=@('--log','C:\work logs\upgrade.txt'); uninstall=@('--preserve')} | ConvertTo-Json -Compress
+    function Sync-Floating { & $adapter Install -InstallPath $v2 -Id Microsoft.PowerToys -Version latest -OptionsJson $opts }
+    Sync-Floating
+    if ($global:testApp -ne '2.0.0' -or $global:lastArgs[-1] -ne 'x64') { throw 'Floating install failed' }
+    $global:testUpstream = '3.0.0'
+    Sync-Floating
+    Sync-Floating # already-current HRESULT must be a successful sync
+    if ($global:testApp -ne '3.0.0' -or $global:lastArgs[-1] -ne 'C:\work logs\upgrade.txt') { throw 'Floating upgrade failed' }
+    & $adapter Uninstall -InstallPath $v2
+    if ($global:testApp -or $global:lastArgs[-1] -ne '--preserve' -or $global:lastArgs -notcontains '3.0.0') { throw 'Uninstall did not use the installed version and saved options' }
+    $global:testApp = '2.0.0'
+    Sync-Floating
+    & $adapter Uninstall -InstallPath $v2
+    if ($global:testApp -ne '2.0.0') { throw 'Floating request changed an external installation' }
+    $opts = '{"install":["--scope","machine"]}'
+    Expect-Failure { Sync-Floating }
     Write-Output 'WinGet adapter lifecycle passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -Recurse -LiteralPath $temp }

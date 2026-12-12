@@ -1,0 +1,5 @@
+name = "vscode"
+version = "1.0.0"
+description = "Visual Studio Code (WinGet, tracks upstream for the current user)"
+winget = "Microsoft.VisualStudioCode"
+winget_version = "latest"

@@ -74,6 +74,24 @@ def build(source, spec):
     return payload.getvalue()
 
 
+def validate_winget_options(options):
+    schema = json.loads((ROOT / 'scripts/winget-options.json').read_text(encoding='utf-8'))
+    if not isinstance(options, dict) or options.keys() - schema.keys():
+        raise ValueError('winget_options accepts install, upgrade and uninstall lists')
+    for operation, args in options.items():
+        if not isinstance(args, list) or not all(isinstance(arg, str) and arg.strip() and
+                not any(c in arg for c in '\0\r\n') for arg in args):
+            raise ValueError(f'Expected an array of nonempty arguments for {operation}')
+        index = 0
+        while index < len(args):
+            flag = args[index]
+            if flag not in schema[operation]:
+                raise ValueError(f'Unsupported WinGet {operation} option: {flag}')
+            index += 1 + schema[operation][flag]
+            if index > len(args):
+                raise ValueError(f'Missing value for {flag}')
+
+
 def publish(source):
     with (source / 'package.toml').open('rb') as manifest:
         spec = tomllib.load(manifest)
@@ -94,7 +112,7 @@ def publish(source):
         package_id = spec['winget']
         if not isinstance(package_id, str) or not re.fullmatch(r'[A-Za-z0-9]+[A-Za-z0-9._-]*', package_id):
             raise ValueError('Expected an exact WinGet package ID')
-        if spec.keys() - {'name', 'version', 'description', 'winget'}:
+        if spec.keys() - {'name', 'version', 'description', 'winget', 'winget_version', 'winget_options'}:
             raise ValueError('WinGet packages have no build, run, files or apply settings')
         for other, item in catalog.items():
             for release in item['releases']:
@@ -104,7 +122,17 @@ def publish(source):
                 if other != name and existing_id == package_id.lower():
                     raise ValueError('A WinGet ID and LeoHub name must have a stable one-to-one mapping')
         record['winget'] = package_id
+        if 'winget_version' in spec:
+            target = spec['winget_version']
+            if target != 'latest' and not re.fullmatch(version_format, target, re.ASCII):
+                raise ValueError('winget_version must be latest or a dotted numeric version')
+            record['winget_version'] = target
+        if 'winget_options' in spec:
+            validate_winget_options(spec['winget_options'])
+            record['winget_options'] = spec['winget_options']
     else:
+        if 'winget_version' in spec or 'winget_options' in spec:
+            raise ValueError('WinGet settings require a winget package ID')
         if any('winget' in release for release in tool['releases']):
             raise ValueError('Cannot change a WinGet tool into an archive tool')
         data = build(source, spec)

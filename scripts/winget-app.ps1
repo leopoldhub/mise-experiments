@@ -2,20 +2,40 @@ param(
     [Parameter(Mandatory, Position = 0)][ValidateSet('Install', 'Uninstall')][string]$Action,
     [Parameter(Mandatory)][string]$InstallPath,
     [string]$Id,
-    [string]$Version
+    [string]$Version,
+    [string]$OptionsJson = '{}'
 )
 $ErrorActionPreference = 'Stop'
 $receipt = Join-Path $InstallPath 'winget.json'
 if ($Action -eq 'Uninstall') {
     if (-not (Test-Path -LiteralPath $receipt)) { return }
-    $saved = Get-Content -Raw -LiteralPath $receipt | ConvertFrom-Json
+    $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $receipt | ConvertFrom-Json
     $Id = $saved.id
     $Version = $saved.version
+    $options = $saved.options
+} else {
+    $options = ConvertFrom-Json -InputObject $OptionsJson
 }
-if ($Id -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or $Version -notmatch '^[0-9]+(?:\.[0-9]+){1,3}$') {
+if ($Id -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or ($Version -ne 'latest' -and $Version -notmatch '^[0-9]+(?:\.[0-9]+){1,3}$')) {
     throw 'Invalid WinGet package ID or version'
 }
 
+# Validate options from both catalog and saved receipts before passing argv to WinGet.
+$schema = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'winget-options.json') | ConvertFrom-Json
+foreach ($operation in $options.PSObject.Properties) {
+    $allowed = $schema.PSObject.Properties[$operation.Name]
+    $tokens = $operation.Value
+    if (-not $allowed -or $tokens -isnot [array]) { throw "Invalid WinGet options for $($operation.Name)" }
+    foreach ($token in $tokens) {
+        if ($token -isnot [string] -or [string]::IsNullOrWhiteSpace($token) -or $token -match '[\x00\r\n]') { throw 'Invalid WinGet argument' }
+    }
+    for ($i = 0; $i -lt $tokens.Count; $i++) {
+        $option = $allowed.Value.PSObject.Properties[$tokens[$i]]
+        if (-not $option) { throw "Unsupported WinGet $($operation.Name) option: $($tokens[$i])" }
+        $i += $option.Value
+        if ($i -ge $tokens.Count) { throw "Missing WinGet option value for $($option.Name)" }
+    }
+}
 $common = @('--id', $Id, '--exact', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
 $notFound = [int]0x8A150014
 function Get-InstalledVersion {
@@ -53,8 +73,11 @@ try {
     $installed = Get-InstalledVersion
 
     if ($Action -eq 'Uninstall') {
-        if (Test-Version $installed $Version) {
-            & winget.exe uninstall @common --scope user --version $installed --silent | Out-Host
+        $expected = if ($saved.installed_version) { $saved.installed_version } else { $Version }
+        if ($installed -and (Test-Version $installed $expected)) {
+            $extra = @()
+            if ($options.uninstall) { $extra = $options.uninstall }
+            & winget.exe uninstall @common --scope user --version $installed --silent @extra | Out-Host
             if ($LASTEXITCODE -notin 0, $notFound) { throw "winget uninstall $Id failed ($LASTEXITCODE)" }
             if (Get-InstalledVersion) { throw "WinGet still reports $Id after uninstall" }
         }
@@ -63,14 +86,25 @@ try {
         return
     }
 
-    if ($installed -and -not (Test-Version $installed $Version) -and -not $ownedHere) {
+    $floating = $Version -eq 'latest'
+    $actual = $installed
+    if ($installed -and -not $ownedHere -and -not $floating -and -not (Test-Version $installed $Version)) {
         throw "$Id $installed already exists outside this mise installation; requested $Version. Leaving it unchanged."
     }
-    if (-not (Test-Version $installed $Version)) {
+    # For an external installation a floating request accepts the existing app,
+    # but never takes ownership or updates it behind its owner's back.
+    if (-not $installed -or ($ownedHere -and ($floating -or -not (Test-Version $installed $Version)))) {
         $operation = if ($installed) { 'upgrade' } else { 'install' }
-        & winget.exe $operation @common --scope user --version $Version --silent --accept-package-agreements | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "winget $operation $Id failed ($LASTEXITCODE)" }
-        if (-not (Test-Version (Get-InstalledVersion) $Version)) { throw "$Id $Version not found after $operation" }
+        $extra = @()
+        if ($options.$operation) { $extra = $options.$operation }
+        $pin = @()
+        if (-not $floating) { $pin = @('--version', $Version) }
+        & winget.exe $operation @common --scope user @pin --silent --accept-package-agreements @extra | Out-Host
+        $code = $LASTEXITCODE
+        $upToDate = $floating -and $operation -eq 'upgrade' -and $code -eq [int]0x8A15002B
+        if ($code -ne 0 -and -not $upToDate) { throw "winget $operation $Id failed ($code)" }
+        $actual = Get-InstalledVersion
+        if (-not $actual -or (-not $floating -and -not (Test-Version $actual $Version))) { throw "$Id $Version not found after $operation" }
     }
     if (-not $installed -or $ownedHere) {
         # Write by rename so a failed update cannot truncate the previous owner path.
@@ -80,7 +114,7 @@ try {
         else { [IO.File]::Move($temp, $owner) }
     }
     [IO.Directory]::CreateDirectory($InstallPath) | Out-Null
-    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version} | ConvertTo-Json -Compress))
+    [IO.File]::WriteAllText($receipt, (@{id=$Id; version=$Version; installed_version=$actual; options=$options} | ConvertTo-Json -Depth 4 -Compress))
 } finally {
     if ($held) { $lock.ReleaseMutex() }
     $lock.Dispose()

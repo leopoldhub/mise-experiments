@@ -1,13 +1,19 @@
 local M = {}
 
-function M.run(action, path, id, version)
+function M.run(action, path, release)
     if RUNTIME.osType ~= "windows" then error("WinGet packages require Windows") end
     local command = "$ErrorActionPreference = 'Stop'; & ./scripts/winget-app.ps1 " .. action .. " -InstallPath $env:LEOHUB_INSTALL"
-    if id then command = command .. " -Id $env:LEOHUB_ID -Version $env:LEOHUB_VERSION" end
+    local env = { LEOHUB_INSTALL = path }
+    if release then
+        command = command .. " -Id $env:LEOHUB_ID -Version $env:LEOHUB_VERSION -OptionsJson $env:LEOHUB_OPTIONS"
+        env.LEOHUB_ID = release.winget
+        env.LEOHUB_VERSION = release.winget_version or release.version
+        env.LEOHUB_OPTIONS = require("json").encode(release.winget_options or {})
+    end
     require("cmd").exec(command, {
         cwd = RUNTIME.pluginDirPath,
         shell = { "powershell.exe", "-NoProfile", "-NonInteractive", "-Command" },
-        env = { LEOHUB_INSTALL = path, LEOHUB_ID = id or "", LEOHUB_VERSION = version or "" },
+        env = env,
     })
 end
 

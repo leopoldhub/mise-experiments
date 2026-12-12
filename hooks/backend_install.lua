@@ -4,7 +4,7 @@ function PLUGIN:BackendInstall(ctx)
     for _, release in ipairs(tool.releases) do
         if release.version == ctx.version then
             if release.winget then
-                require("winget").run("Install", ctx.install_path, release.winget, release.version)
+                require("winget").run("Install", ctx.install_path, release)
                 return {}
             end
             local name = "leohub-" .. ctx.tool .. "-" .. release.version .. ".zip"

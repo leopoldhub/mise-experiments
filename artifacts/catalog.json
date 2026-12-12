@@ -75,5 +75,15 @@
         "version": "1.3.1"
       }
     ]
+  },
+  "vscode": {
+    "description": "Visual Studio Code (WinGet, tracks upstream for the current user)",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "Microsoft.VisualStudioCode",
+        "winget_version": "latest"
+      }
+    ]
   }
 }

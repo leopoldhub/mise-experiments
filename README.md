@@ -101,7 +101,25 @@ mise use -g leohub:powertoys@latest
 winget list --id Microsoft.PowerToys --exact
 ```
 
-This selects the newest **catalog-approved** release (currently `0.102.3290`). WinGet installs the vendor app for the current user from the `winget` source; launch it from Start. `mise where` points to a LeoHub receipt, not the application files. The scheduled workstation sync rechecks selected apps and repairs a missing installation. WinGet must be available on PATH; a vendor installer can still require UAC.
+PowerToys stays pinned to its catalog-approved WinGet version (`0.102.3290`). Even `mise use -g leohub:powertoys@latest` means the latest **LeoHub manifest**: it does not override the vendor pin. A matching installation skips upgrades entirely; a missing or mismatched managed installation requests the exact vendor version.
+
+For upstream tracking, the optional `leohub:vscode` manifest sets `winget_version = "latest"`. Try `mise use -g leohub:vscode@latest`. LeoHub omits `--version` on first install and on the scheduled `winget upgrade` for a globally selected, LeoHub-owned app. This follows WinGet's newest applicable user-scope release without publishing a new LeoHub manifest. A no-update result is normal. `mise ls` shows the manifest version; `winget list --id Microsoft.VisualStudioCode --exact` shows the actual installed app version. A pre-existing external app satisfies a floating request but is neither upgraded nor uninstalled by LeoHub.
+
+A numeric `version` always identifies the LeoHub recipe. Omit `winget_version` to pin the vendor app to that same number (the original behavior), set it to a numeric string for a separate vendor pin, or explicitly use `"latest"`. Optional command arguments work with either policy. Example for an x64 fleet:
+
+```toml
+name = "vscode"
+version = "1.1.0"  # publish a new recipe revision when changing options
+winget = "Microsoft.VisualStudioCode"
+winget_version = "latest"
+description = "Visual Studio Code for Windows x64"
+
+[winget_options]
+install = ["--architecture", "x64"]
+upgrade = ["--architecture", "x64"]
+```
+
+Each operation takes an argument array (one token per item, not shell code). Install and upgrade support `--architecture`, `--locale`, `--installer-type`, `--location`, `--custom`, `--override`, and `--log`; upgrade also supports `--uninstall-previous`. Uninstall supports `--log`, `--purge`, and `--preserve` where applicable. Uninstall uses the receipt's saved options and actual installed version; ID, source, scope, version and noninteractive flags remain adapter-controlled. Publish a new manifest revision to change these settings. The published VS Code recipe has no architecture restriction.
 
 To remove a personal selection and prune it when no other tracked config needs it:
 
@@ -110,9 +128,9 @@ $configDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path
 mise unuse --path (Join-Path $configDir 'config.local.toml') leohub:powertoys
 ```
 
-For an install made with `mise install` only, use `mise uninstall leohub:powertoys@0.102.3290`. Uninstall alone does not remove a profile or project declaration, so the next install can bring it back. The adapter delegates removal to WinGet only for the LeoHub-owned installation matching that receipt and version. Pruning a superseded receipt leaves the current app alone. A matching installation that already existed is recorded but not taken over; a conflicting external version is reported rather than silently replaced. If an external updater changed the version, uninstall leaves that copy in place.
+For an install made with `mise install` only, use `mise uninstall leohub:powertoys@<installed-manifest-version>`. Uninstall alone does not remove a profile or project declaration, so the next install can bring it back. The adapter delegates removal to WinGet only for the LeoHub-owned installation matching that receipt and version. Pruning a superseded receipt leaves the current app alone. A matching installation that already existed is recorded but not taken over; a conflicting external version is reported rather than silently replaced. If an external updater changed the version, uninstall leaves that copy in place.
 
-A WinGet app is a single Windows installation, not an SDK with side-by-side versions. Select one version across your profiles/projects; switching directories doesn't switch the desktop app. The adapter doesn't force a downgrade. Set `winget = "Publisher.AppId"` in a `package.toml` along with the name, approved WinGet version and description (see `packages/leohub-powertoys/package.toml`). Run the normal publisher; it records the mapping without a ZIP. Keep that ID stable across releases. This adapter is for packages with a **user-scope installer**; it does not install or remove machine-wide software.
+A WinGet app is a single Windows installation, not an SDK with side-by-side versions. Select one version across your profiles/projects; switching directories doesn't switch the desktop app. The adapter doesn't force a downgrade. Set `winget = "Publisher.AppId"` in a `package.toml` along with the name, recipe version and description (see `packages/leohub-powertoys/package.toml`). Run the normal publisher; it records the mapping without a ZIP. Keep that ID stable across releases. This adapter is for packages with a **user-scope installer**; it does not install or remove machine-wide software.
 
 ## Require a package in a project
 
