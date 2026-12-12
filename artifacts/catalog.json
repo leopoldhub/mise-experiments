@@ -1,1 +1,12 @@
-{}
+{
+  "git": {
+    "description": "Git for Windows (current user, latest WinGet release)",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "winget": "Git.Git",
+        "winget_version": "latest"
+      }
+    ]
+  }
+}

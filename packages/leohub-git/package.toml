@@ -1,0 +1,5 @@
+name = "git"
+version = "1.0.0"
+description = "Git for Windows (current user, latest WinGet release)"
+winget = "Git.Git"
+winget_version = "latest"

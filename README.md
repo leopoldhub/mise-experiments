@@ -1,6 +1,6 @@
 # LeoHub tools for Windows workstations
 
-`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. The internal package catalog is empty; workstation profiles can also select SDKs directly from mise. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
+`leohub:` is a mise backend. Enroll once to make its catalog available; then use ordinary mise commands for company packages, whether or not they are in your workstation profile. The repository provides the backend and publisher. Workstation profiles can select company packages and SDKs directly from mise. An authenticated Git checkout is sufficient: there is no Scoop, npm or PyPI registry to run.
 
 ## Enroll or update
 
@@ -11,7 +11,7 @@ $configDir = (mise --no-config doctor --json | ConvertFrom-Json).dirs.config
 mise -E dev bootstrap --from https://github.com/leopoldhub/mise-experiments.git --from-dir (Join-Path $configDir 'leohub') --update --yes
 ```
 
-The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26 and Maven 3.10. Java 8 is first on the profile’s PATH by default. To run with a different JDK, use e.g. `mise exec java@temurin-17 -- java -version`. Omit `-E dev` for enrollment without profile tools.
+The dev profile requests Temurin JDKs 8, 17 and 25, Node.js 26 and Maven 3.10. On Windows it also installs Git for the current user and follows the latest applicable version from WinGet on sync. Java 8 is first on the profile’s PATH by default. To run with a different JDK, use e.g. `mise exec java@temurin-17 -- java -version`. Omit `-E dev` for enrollment without profile tools.
 
 On a fresh device, install mise first with `winget install --id jdx.mise --exact` and open a new PowerShell window. Mise can provision missing Git before cloning. For a private repo, use its authenticated Git URL.
 
