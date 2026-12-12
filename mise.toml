@@ -1,0 +1,9 @@
+# PO receives the shared configuration only. Pin the full graph for the
+# other roles: Scoop's depends field expresses presence, not versions.
+[dotfiles]
+"~/.config/leohub/workstation.json" = { source = "workstation.json", mode = "copy" }
+
+[bootstrap.packages]
+"scoop:company/leohub-node26" = { version = "26.8.2", env = ["developer", "qa"], os = "windows" }
+"scoop:company/leohub-digest" = { version = "1.0.0", env = ["developer", "qa"], os = "windows" }
+"scoop:company/leohub-verify" = { version = "1.0.0", env = "qa", os = "windows" }

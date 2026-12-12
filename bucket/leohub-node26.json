@@ -1,0 +1,19 @@
+{
+  "version": "26.8.2",
+  "description": "Node.js 26 runtime for LeoHub commands on x64 Windows",
+  "homepage": "https://nodejs.org/",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://downloads.example.invalid/leohub/leohub-node26/26.8.2/node-v26.8.2-win-x64.zip",
+      "hash": "cf02f5d0c06c794b84f277177d5cf3743d0924ca49f6641cd435dd7cb6ee9085",
+      "extract_dir": "node-v26.8.2-win-x64"
+    }
+  },
+  "bin": [
+    [
+      "node.exe",
+      "leohub-node26"
+    ]
+  ]
+}

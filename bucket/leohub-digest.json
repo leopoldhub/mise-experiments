@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "description": "Hash a file using the company workstation settings",
+  "homepage": "https://git.example.invalid/it/leohub",
+  "license": "Proprietary",
+  "depends": "company/leohub-node26",
+  "url": "https://downloads.example.invalid/leohub/leohub-digest/1.0.0/leohub-digest-1.0.0.zip",
+  "hash": "d2019eb4539c4c3d90afab69cee88663949dd66f4c54f764448365a7e6d858f3",
+  "bin": "leohub-digest.ps1"
+}
