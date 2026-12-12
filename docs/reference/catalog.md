@@ -26,6 +26,8 @@ Les [outils communs](../../common.toml) s’appliquent à tout poste Windows ins
 
 ## Variables du compte Windows
 
+L’inscription et la synchronisation ajoutent le répertoire des shims de mise (`dirs.shims`) au `Path` utilisateur s’il en est absent. Le `Path` système reste inchangé. Pour charger la nouvelle valeur, relancer le terminal ou l’application depuis le menu Démarrer.
+
 L’inscription et la synchronisation définissent `FOXNET_DIR`, `GED_DIR`, `NOVANET_DIR`, `OWLNET_DIR` et `PORTAIL_APP_FOLDER` à `C:\tools\applications` pour l’utilisateur inscrit. Les déclarations se trouvent dans [user-environment.json](../../user-environment.json). Une application déjà ouverte peut nécessiter un redémarrage pour en tenir compte.
 
 ## Configuration HTTPS

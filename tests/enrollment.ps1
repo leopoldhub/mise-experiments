@@ -28,10 +28,10 @@ try {
     [IO.Directory]::CreateDirectory($config) | Out-Null
     Git-Checked clone --quiet --no-local $root $repo
     # The test isolates mise's directories, but not the Windows account running it.
-    [IO.File]::WriteAllText((Join-Path $repo 'user-environment.json'), '{}')
+    [IO.File]::WriteAllText((Join-Path $repo 'scripts/apply-user-environment.ps1'), '# Skip account environment changes in this fixture.')
     # Keep shared-tool loading testable without installing real desktop apps.
     [IO.File]::WriteAllText((Join-Path $repo 'common.toml'), "[env]`nLEOHUB_COMMON_TEST = 'loaded'`n")
-    Git-Checked -C $repo add user-environment.json common.toml
+    Git-Checked -C $repo add scripts/apply-user-environment.ps1 common.toml
     Git-Checked -C $repo -c user.name=test -c user.email=test@example.com commit --allow-empty -qm 'Isolate account settings'
     Git-Checked -C $config init --quiet
     $personal = Join-Path $config 'config.toml'

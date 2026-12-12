@@ -1,6 +1,6 @@
 # Tester une inscription séparée
 
-Des répertoires mise distincts isolent la configuration, le catalogue et les outils de mise. Les installations WinGet et les réglages Windows gardent leur portée habituelle. Pour isoler aussi les modifications à l’échelle de la machine, utiliser une machine virtuelle.
+Des répertoires mise distincts isolent la configuration, le catalogue et les outils de mise. Les installations WinGet et les réglages Windows gardent leur portée habituelle : la synchronisation ajoute aussi les shims de test au `Path` du compte. Utiliser un compte de test pour garder le `Path` habituel intact. Pour isoler aussi les modifications à l’échelle de la machine, utiliser une machine virtuelle.
 
 Dans une nouvelle fenêtre PowerShell, définir les répertoires avant l’inscription :
 

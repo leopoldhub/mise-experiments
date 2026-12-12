@@ -26,27 +26,14 @@
 
    L’inscription installe Claude Desktop et la commande `leohub`, puis définit les [variables du compte Windows](../reference/catalog.md#variables-du-compte-windows).
 
-3. Activer les shims et vérifier la commande `leohub`. **PowerShell :**
-
-   ```powershell
-   mise activate pwsh --shims | Out-String | Invoke-Expression
-   (Get-Command leohub).Source
-   leohub list
-   ```
-
-   Le chemin affiché doit se trouver dans le répertoire indiqué par `(mise --no-config doctor --json | ConvertFrom-Json).dirs.shims`. Si le shim manque, lancer `mise reshim` et vérifier à nouveau. Sans profil sélectionné, `leohub list` affiche `Current profile: (none)`.
-
-   Pour les prochaines sessions, ajouter la ligne `mise activate pwsh --shims | Out-String | Invoke-Expression` une fois au profil PowerShell (`$PROFILE`).
-
-   **Invite de commandes (`cmd.exe`) :**
+3. Fermer le terminal et en ouvrir un nouveau depuis le menu Démarrer. L’inscription ajoute le répertoire des shims au `Path` du compte Windows. Vérifier depuis CMD ou PowerShell :
 
    ```bat
-   set "PATH=%LOCALAPPDATA%\mise\shims;%PATH%"
-   where leohub
+   where.exe leohub
    leohub list
    ```
 
-   Le premier résultat de `where leohub` doit se trouver dans `dirs.shims` (`mise doctor --json`). Si ce chemin est personnalisé, l’utiliser à la place de `%LOCALAPPDATA%\mise\shims`. Si le shim manque, lancer `mise reshim`. Pour les prochains terminaux, ajouter le répertoire des shims à la variable utilisateur `Path` dans les paramètres Windows.
+   Le premier chemin doit correspondre au répertoire `dirs.shims` de `mise doctor --json`. Si le shim manque dans ce répertoire, lancer `mise reshim`. Sans profil sélectionné, `leohub list` affiche `Current profile: (none)`.
 
 4. Tester un outil du catalogue sans le sélectionner pour le compte :
 
